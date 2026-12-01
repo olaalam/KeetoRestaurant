@@ -299,6 +299,9 @@ export default function Layout() {
   const isVisaPaymentNotification = (notification) =>
     notification?.data?.type === "payment_issue";
 
+  const isWeightRequestNotification = (notification) =>
+    notification?.data?.type === "weight_request_new";
+
   const navigateToVisaReport = () => {
     const reportModule = translatedModules.find((module) =>
       module.items?.some((item) => item.url === "/visa-repo")
@@ -309,12 +312,31 @@ export default function Layout() {
     navigate("/visa-repo");
   };
 
+  const navigateToWeightRequests = () => {
+    const weightModule = translatedModules.find(
+      (module) =>
+        module.key === "weight-requests" ||
+        module.key === "weightRequests" ||
+        module.path === "/weight-requests" ||
+        module.items?.some((item) => item.url === "/weight-requests")
+    );
+    if (weightModule) {
+      setActiveModule(weightModule);
+    }
+    navigate("/weight-requests");
+  };
+
   const handlePopupCheck = () => {
     const latestNotification = newOrderPopup.latestNotification;
     handlePopupClose();
 
     if (isVisaPaymentNotification(latestNotification)) {
       navigateToVisaReport();
+      return;
+    }
+
+    if (isWeightRequestNotification(latestNotification)) {
+      navigateToWeightRequests();
       return;
     }
 
@@ -453,7 +475,7 @@ export default function Layout() {
 
                 {/* Right Section: Desktop & Mobile Layout */}
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  
+
                   {/* --- DESKTOP VIEW (Visible on sm and above) --- */}
                   <div className="hidden sm:flex items-center gap-2">
                     {/* STORE / BRANCH ONLINE / OFFLINE SWITCH */}
@@ -675,6 +697,8 @@ export default function Layout() {
                               onClick={() => {
                                 if (isVisaPaymentNotification(notification)) {
                                   navigateToVisaReport();
+                                } else if (isWeightRequestNotification(notification)) {
+                                  navigateToWeightRequests();
                                 } else {
                                   const orderId = notification?.data?.orderId;
                                   if (orderId) {
