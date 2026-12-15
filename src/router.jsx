@@ -119,6 +119,7 @@ import WeightRequestAdd from "./Pages/WeightRequest/WeightRequestAdd";
 import Notifications from "./Pages/Notifications/Notifications";
 import Taxes from "./Pages/Taxes/Taxes";
 import TaxesAdd from "./Pages/Taxes/TaxesAdd";
+import AppDownloads from "./Pages/AppDownloads/AppDownloads";
 const router = createBrowserRouter([
   {
     path: "/login",
@@ -719,6 +720,10 @@ const router = createBrowserRouter([
       {
         path: "food-report",
         element: <FoodReportPage />
+      },
+      {
+        path: "app-downloads",
+        element: <AppDownloads />
       },
       {
         path: "videos",

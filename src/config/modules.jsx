@@ -16,6 +16,7 @@ import {
   Ban,
   Undo2,
   Award,
+  Smartphone,
 } from "lucide-react";
 import keetoImage from "../../public/WhatsApp Image 2026-05-18 at 11.27.30 AM.jpeg";
 
@@ -171,7 +172,8 @@ export const getModules = (t, orderCounts = {}) => {
         { title: t("paymentMethods"), url: "/payment-method-report", icon: KeetoIcon, permissionKey: "report" },
         { title: t("visarepo"), url: "/visa-repo", icon: KeetoIcon, permissionKey: "report" },
         { title: t("deliveryManReport"), url: "/delivery-man-report", icon: KeetoIcon, permissionKey: "report" },
-        { title: t("foodReport"), url: "/food-report", icon: KeetoIcon, permissionKey: "report" }
+        { title: t("foodReport"), url: "/food-report", icon: KeetoIcon, permissionKey: "report" },
+        { title: t("appDownloads") || "App Downloads", url: "/app-downloads", icon: Smartphone, permissionKey: "report" }
 
       ],
     },
