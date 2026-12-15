@@ -79,6 +79,8 @@ export default function Users() {
     const [searchField, setSearchField] = useState('search'); // search | name | email | phone
     const [statusFilter, setStatusFilter] = useState('all'); // all | active | blocked
     const [totalSpendingFilter, setTotalSpendingFilter] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
     const queryClient = useQueryClient();
     const { t, isRTL } = useTranslation();
@@ -99,6 +101,8 @@ export default function Users() {
         ...(debouncedSearch ? { [searchField]: debouncedSearch } : {}),
         ...(statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {}),
         ...(totalSpendingFilter !== '' ? { totalSpending: totalSpendingFilter } : {}),
+        ...(startDate ? { startDate } : {}),
+        ...(endDate ? { endDate } : {}),
     };
 
     const { data, isLoading } = useGet('restaurant-users', '/api/restaurant/restaurant-users', queryParams);
@@ -137,6 +141,8 @@ export default function Users() {
         setSearchField('search');
         setStatusFilter('all');
         setTotalSpendingFilter('');
+        setStartDate('');
+        setEndDate('');
         setPagination((prev) => ({ ...prev, pageIndex: 0 }));
     };
 
@@ -323,6 +329,38 @@ export default function Users() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-semibold text-slate-600">
+                            {t('startDate', { defaultValue: 'Start Date' })}:
+                        </span>
+                        <Input
+                            type="datetime-local"
+                            value={startDate}
+                            max={endDate || undefined}
+                            onChange={(e) => {
+                                setStartDate(e.target.value);
+                                setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+                            }}
+                            className="h-9 text-xs rounded-xl"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-semibold text-slate-600">
+                            {t('endDate', { defaultValue: 'End Date' })}:
+                        </span>
+                        <Input
+                            type="datetime-local"
+                            value={endDate}
+                            min={startDate || undefined}
+                            onChange={(e) => {
+                                setEndDate(e.target.value);
+                                setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+                            }}
+                            className="h-9 text-xs rounded-xl"
+                        />
+                    </div>
+
                     <div className="flex items-center gap-1 text-slate-700 font-semibold text-xs">
                         <Filter className="w-3.5 h-3.5 text-primary" />
                         <span>{t('filterBySpending', { defaultValue: 'Min Spending' })}:</span>
