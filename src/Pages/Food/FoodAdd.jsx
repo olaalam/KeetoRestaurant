@@ -86,6 +86,7 @@ const FoodAdd = () => {
         endTime: raw.endTime || raw.end_time || "",
         search_tags: raw.search_tags || "",
         price: raw.price ? Number(raw.price) : "",
+        hiddenprice: raw.hiddenprice === undefined ? true : Boolean(raw.hiddenprice),
         sold_by: raw.sold_by || "unit",
         weight_unit: raw.weight_unit || "kg",
         allow_custom_weight: Boolean(raw.allow_custom_weight),
@@ -185,6 +186,7 @@ const FoodAdd = () => {
 
     return {
       ...rest,
+      hiddenprice: Boolean(formData.hiddenprice),
       price,
       sold_by: sold_by || "unit",
       ...(isWeightBased
@@ -499,6 +501,18 @@ const FoodAdd = () => {
                   {errors.price && (
                     <span className="text-destructive text-xs">{errors.price.message}</span>
                   )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Controller
+                    name="hiddenprice"
+                    control={control}
+                    defaultValue={true}
+                    render={({ field }) => (
+                      <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+                    )}
+                  />
+                  <Label>{t("hiddenPrice")}</Label>
                 </div>
 
                 {/* Sold By */}

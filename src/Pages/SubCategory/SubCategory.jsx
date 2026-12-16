@@ -56,6 +56,19 @@ export default function SubCategory() {
         }
     };
 
+    const handleHiddenPriceToggle = async (subcategory) => {
+        try {
+            await api.put(`/api/restaurant/subcategories/${subcategory.id}`, {
+                hiddenprice: !Boolean(subcategory.hiddenprice)
+            });
+            toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الحالة بنجاح');
+            refetch();
+        } catch (error) {
+            console.error("Error updating subcategory hidden price status:", error);
+            toast.error(t('failedToUpdateStatus') || 'فشل تحديث الحالة');
+        }
+    };
+
     const columns = [
 {
             accessorKey: 'image',
@@ -87,7 +100,8 @@ export default function SubCategory() {
                                 : `/api/restaurant/food/${item.id}`;
 
                             await api.put(endpoint, {
-                                image: base64String
+                                image: base64String,
+                                hiddenprice: Boolean(item.hiddenprice)
                             });
                             
                             toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الصورة بنجاح');
@@ -146,6 +160,26 @@ export default function SubCategory() {
         { accessorKey: 'nameFr', header: t('nameFr') },
         { accessorKey: 'category.name', header: t('categoryColumn') },
         { accessorKey: 'priority', header: t('priority') },
+        {
+            accessorKey: 'hiddenprice',
+            header: t('hiddenPrice'),
+            cell: ({ row }) => {
+                const subcategory = row.original;
+                const isPriceHidden = Boolean(subcategory.hiddenprice);
+
+                return (
+                    <div className="flex items-center gap-2">
+                        <Switch
+                            checked={isPriceHidden}
+                            onCheckedChange={() => handleHiddenPriceToggle(subcategory)}
+                        />
+                        <span className="text-xs font-medium">
+                            {isPriceHidden ? t('priceHidden') : t('priceVisible')}
+                        </span>
+                    </div>
+                );
+            }
+        },
         {
             accessorKey: 'addons',
             header: t('addonsColumn'),

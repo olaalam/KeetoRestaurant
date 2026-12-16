@@ -474,7 +474,7 @@ const AddPage = ({
                                     <Controller
                                         name={fieldItem.name}
                                         control={control}
-                                        defaultValue={false}
+                                        defaultValue={fieldItem.defaultValue ?? false}
                                         render={({ field: { onChange: formOnChange, value } }) => (
                                             <Switch
                                                 checked={!!value}

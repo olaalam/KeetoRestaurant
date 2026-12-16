@@ -73,6 +73,7 @@ const SubCategoryAdd = () => {
         return {
             ...rawData,
             categoryId: rawData.categoryId || rawData.category?.id,
+            hiddenprice: rawData.hiddenprice === undefined ? true : Boolean(rawData.hiddenprice),
             order_level: rawData.order_level ? Number(rawData.order_level) : 0,
             addonsIds: parsedAddonsIds.map(id => String(id))
         };
@@ -111,6 +112,7 @@ const SubCategoryAdd = () => {
             options: addons.map(a => ({ value: a.id, label: a.name }))
         },
         { name: 'order_level', label: t('orderLevel'), required: true, type: 'number' },
+        { name: 'hiddenprice', label: t('hiddenPrice'), type: 'switch', defaultValue: true },
         {
             name: 'priority',
             label: t('priority'),
@@ -127,6 +129,7 @@ const SubCategoryAdd = () => {
     const transformPayload = (formData) => {
         return {
             ...formData,
+            hiddenprice: Boolean(formData.hiddenprice),
             // سيتم إرفاق الـ base64Image مع البيانات المرسلة
             image: base64Image ? base64Image : undefined, 
         };

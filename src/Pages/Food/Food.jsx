@@ -243,15 +243,29 @@ const Foods = () => {
         }
     };
 
-    const handleStockToggle = async (foodId, currentStockStatus) => {
+    const handleStockToggle = async (foodId, currentStockStatus, hiddenprice) => {
         try {
             await api.put(`/api/restaurant/food/${foodId}`, {
-                isOutOfStock: !currentStockStatus
+                isOutOfStock: !currentStockStatus,
+                hiddenprice: Boolean(hiddenprice)
             });
             toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الحالة بنجاح');
             refetch();
         } catch (error) {
             console.error("Error updating stock status:", error);
+            toast.error(t('failedToUpdateStatus') || 'فشل تحديث الحالة');
+        }
+    };
+
+    const handleHiddenPriceToggle = async (food) => {
+        try {
+            await api.put(`/api/restaurant/food/${food.id}`, {
+                hiddenprice: !Boolean(food.hiddenprice)
+            });
+            toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الحالة بنجاح');
+            refetch();
+        } catch (error) {
+            console.error("Error updating hidden price status:", error);
             toast.error(t('failedToUpdateStatus') || 'فشل تحديث الحالة');
         }
     };
@@ -490,7 +504,8 @@ const Foods = () => {
 
         try {
             await api.put(`/api/restaurant/food/${foodToUpdatePrice.id}`, {
-                price: Number(newPrice)
+                price: Number(newPrice),
+                hiddenprice: Boolean(foodToUpdatePrice.hiddenprice)
             });
 
             refetch();
@@ -533,7 +548,8 @@ const Foods = () => {
                                 : `/api/restaurant/food/${item.id}`;
 
                             await api.put(endpoint, {
-                                image: base64String
+                                image: base64String,
+                                hiddenprice: Boolean(item.hiddenprice)
                             });
 
                             toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الصورة بنجاح');
@@ -606,6 +622,26 @@ const Foods = () => {
             accessorKey: 'price',
             header: t('price'),
         },
+        {
+            accessorKey: 'hiddenprice',
+            header: t('hiddenPrice'),
+            cell: ({ row }) => {
+                const food = row.original;
+                const isPriceHidden = Boolean(food.hiddenprice);
+
+                return (
+                    <div className="flex items-center gap-2">
+                        <Switch
+                            checked={isPriceHidden}
+                            onCheckedChange={() => handleHiddenPriceToggle(food)}
+                        />
+                        <span className="text-xs font-medium">
+                            {isPriceHidden ? t('priceHidden') : t('priceVisible')}
+                        </span>
+                    </div>
+                );
+            }
+        },
                 {
             accessorKey: 'order_level',
             header: t('orderLevel'),
@@ -645,7 +681,7 @@ const Foods = () => {
                     <div className="flex items-center gap-2">
                         <Switch
                             checked={isOutOfStock}
-                            onCheckedChange={() => handleStockToggle(food.id, isOutOfStock)}
+                            onCheckedChange={() => handleStockToggle(food.id, isOutOfStock, food.hiddenprice)}
                         />
                         <span className={`text-xs font-medium ${isOutOfStock ? 'text-red-500' : 'text-green-600'}`}>
                             {isOutOfStock ? (t('outOfStock') || 'غير متاح') : (t('available') || 'متاح')}
