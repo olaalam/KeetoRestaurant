@@ -11,6 +11,41 @@ import { Controller, useFieldArray } from 'react-hook-form';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
+const ORDER_NOW_DEFAULTS = {
+    hotline: true,
+    branches: true,
+    name: true,
+    orderNow: true,
+    eMenu: false,
+    socialMedia: true,
+    menuPdf: false,
+    iosIcon: true,
+    androidIcon: true,
+};
+
+const ORDER_NOW_LABELS = {
+    hotline: 'Hotline',
+    branches: 'Branches',
+    name: 'Name',
+    orderNow: 'Order Now',
+    eMenu: 'E-Menu',
+    socialMedia: 'Social Media',
+    menuPdf: 'Menu PDF',
+    iosIcon: 'iOS Icon',
+    androidIcon: 'Android Icon',
+};
+
+// Merges the saved value (object or JSON string) over the defaults
+const parseOrderNow = (value) => {
+    let parsed = value;
+    if (typeof parsed === 'string') {
+        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+    }
+    return Object.fromEntries(
+        Object.entries(ORDER_NOW_DEFAULTS).map(([key, fallback]) => [key, parsed?.[key] ?? fallback])
+    );
+};
+
 const SettingPageAdd = () => {
     const { id } = useParams();
     const { state } = useLocation();
@@ -64,6 +99,9 @@ const SettingPageAdd = () => {
         secondTextColor: "",
         repeatNotification: false,
         repeatNotificationDuration: 5,
+        repeatNotificationInterval: 60,
+        autoDeliverEnabled: false,
+        orderNowSetting: ORDER_NOW_DEFAULTS,
         repeatNotificationStatuses: ["pending", "accepted", "preparing", "out_for_delivery"],
         schedules: [
             { dayOfWeek: 0, isOffDay: false, openingTime: "09:00", closingTime: "23:00" },
@@ -137,6 +175,9 @@ const SettingPageAdd = () => {
             repeatNotification: rawData.settings?.repeatNotification ?? false,
             repeatNotificationDuration: rawData.settings?.repeatNotificationDuration ?? 5,
             repeatNotificationStatuses: parsedStatuses,
+            repeatNotificationInterval: rawData.settings?.repeatNotificationInterval ?? 60,
+            autoDeliverEnabled: rawData.settings?.autoDeliverEnabled ?? false,
+            orderNowSetting: parseOrderNow(rawData.settings?.orderNowSetting ?? rawData.orderNowSetting),
             schedules: formattedSchedules.length > 0 ? formattedSchedules : defaultInitialData.schedules
         };
     }, [JSON.stringify(rawData)]);
@@ -190,6 +231,9 @@ const SettingPageAdd = () => {
                 repeatNotification: data.repeatNotification ?? false,
                 repeatNotificationDuration: data.repeatNotification ? Number(data.repeatNotificationDuration) : 0,
                 repeatNotificationStatuses: data.repeatNotification ? JSON.stringify(data.repeatNotificationStatuses || []) : JSON.stringify([]),
+                repeatNotificationInterval: data.repeatNotification ? Number(data.repeatNotificationInterval) || 60 : 0,
+                autoDeliverEnabled: data.autoDeliverEnabled ?? false,
+                orderNowSetting: parseOrderNow(data.orderNowSetting),
             },
             schedules: (data.schedules || []).map(schedule => ({
                 dayOfWeek: Number(schedule.dayOfWeek),
@@ -222,6 +266,7 @@ const SettingPageAdd = () => {
         { name: "isSameTimeEveryDay", label: t('sameTimeEveryDayLabel', { defaultValue: 'Same Time Every Day' }) },
         { name: "isTemporarilyClosed", label: t('isTemporarilyClosedLabel', { defaultValue: 'Temporarily Closed' }) },
         { name: "repeatNotification", label: t('repeatNotificationLabel', { defaultValue: 'Repeat Notification' }) },
+        { name: "autoDeliverEnabled", label: t('autoDeliverEnabledLabel', { defaultValue: 'Auto Deliver' }) },
     ];
 
     return (
@@ -286,7 +331,12 @@ const SettingPageAdd = () => {
                                             <Input type="number" {...register("repeatNotificationDuration", { valueAsNumber: true })} />
                                         </div>
 
-                                        <div className="space-y-2 md:col-span-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-gray-700 font-medium">{t('repeatNotificationIntervalLabel', { defaultValue: 'Repeat Interval' })}</Label>
+                                            <Input type="number" {...register("repeatNotificationInterval", { valueAsNumber: true })} />
+                                        </div>
+
+                                        <div className="space-y-2 md:col-span-3">
                                             <Label className="text-gray-700 font-medium">{t('targetStatusesLabel')}</Label>
                                             <div className="flex flex-wrap gap-2 mt-2">
                                                 {["pending", "accepted", "preparing", "out_for_delivery"].map(status => (
@@ -371,6 +421,28 @@ const SettingPageAdd = () => {
                                     <Label className="text-gray-700 font-medium">{t('weightCustomerTimeoutMinLabel', { defaultValue: 'Customer Timeout (min)' })}</Label>
                                     <Input type="number" {...register("weightCustomerTimeoutMin", { valueAsNumber: true })} />
                                 </div>
+                            </div>
+                        </div>
+
+                        <hr className="my-6" />
+
+                        <div>
+                            <h3 className="text-lg font-bold mb-4 text-primary">{t('orderNowSetting', { defaultValue: 'Order Now Settings' })}</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-muted/20 p-4 rounded-lg">
+                                {Object.keys(ORDER_NOW_DEFAULTS).map((key) => (
+                                    <div key={key} className="flex items-center justify-between p-3 border rounded bg-white shadow-sm">
+                                        <Label htmlFor={`orderNow-${key}`} className="cursor-pointer font-medium text-sm text-gray-700">
+                                            {t(`orderNowSetting_${key}`, { defaultValue: ORDER_NOW_LABELS[key] })}
+                                        </Label>
+                                        <Controller
+                                            name={`orderNowSetting.${key}`}
+                                            control={control}
+                                            render={({ field: { onChange, value } }) => (
+                                                <Switch id={`orderNow-${key}`} checked={!!value} onCheckedChange={onChange} />
+                                            )}
+                                        />
+                                    </div>
+                                ))}
                             </div>
                         </div>
 

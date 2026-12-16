@@ -4,7 +4,8 @@ import api from '@/api/axios';
 import GenericDataTable from '@/components/GenericDataTable';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "@/hooks/useTranslation";
-import { CalendarDays, X, BellRing, CheckCircle2 } from 'lucide-react';
+import { CalendarDays, X, BellRing, CheckCircle2, Eye } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Setting() {
     const navigate = useNavigate();
@@ -16,6 +17,8 @@ export default function Setting() {
     const [isStatusesDialogOpen, setIsStatusesDialogOpen] = useState(false);
     const [selectedStatuses, setSelectedStatuses] = useState([]);
 
+    const [orderNowSetting, setOrderNowSetting] = useState(null);
+
     const { data: setting = [], isLoading } = useQuery({
         queryKey: ['setting'],
         queryFn: async () => {
@@ -25,6 +28,7 @@ export default function Setting() {
 
             return [{
                 ...settingsData,
+                orderNowSetting: settingsData.orderNowSetting ?? res.data?.data?.orderNowSetting,
                 schedules: schedulesData
             }];
         }
@@ -41,6 +45,31 @@ export default function Setting() {
             t('saturday', { defaultValue: 'Saturday' })
         ];
         return days[dayNum] || '';
+    };
+
+    const yesNo = (key, label) => ({
+        accessorKey: key,
+        header: t(key, { defaultValue: label }),
+        cell: ({ getValue }) => getValue() ? t("yes", { defaultValue: "Yes" }) : t("no", { defaultValue: "No" })
+    });
+
+    const colorColumn = (key, label) => ({
+        accessorKey: key,
+        header: t(key, { defaultValue: label }),
+        cell: ({ getValue }) => getValue() ? (
+            <span className="flex items-center gap-2 font-mono text-xs">
+                <span className="w-4 h-4 rounded border" style={{ backgroundColor: getValue() }} />
+                {getValue()}
+            </span>
+        ) : '-'
+    });
+
+    const openOrderNow = (value) => {
+        let parsed = value;
+        if (typeof parsed === 'string') {
+            try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+        }
+        setOrderNowSetting(parsed || {});
     };
 
     const columns = [
@@ -207,6 +236,42 @@ export default function Setting() {
                 );
             }
         },
+        yesNo("selfDelivery", "Self Delivery"),
+        yesNo("takeaway", "Takeaway"),
+        yesNo("orderSubscription", "Order Subscription"),
+        yesNo("instantOrder", "Instant Order"),
+        yesNo("halalTagStatus", "Halal Tag"),
+        { accessorKey: "vegType", header: t("vegType", { defaultValue: "Veg Type" }) },
+        yesNo("canEditOrder", "Can Edit Order"),
+        yesNo("isAlwaysOpen", "Always Open"),
+        yesNo("isSameTimeEveryDay", "Same Time Every Day"),
+        colorColumn("firstColor", "First Color"),
+        colorColumn("secondColor", "Second Color"),
+        colorColumn("firstTextColor", "First Text Color"),
+        colorColumn("secondTextColor", "Second Text Color"),
+        {
+            accessorKey: "repeatNotificationInterval",
+            header: t("repeatNotificationInterval", { defaultValue: "Repeat Interval" }),
+            cell: ({ getValue, row }) => row.original.repeatNotification ? (getValue() ?? '-') : '-'
+        },
+        yesNo("autoDeliverEnabled", "Auto Deliver"),
+        {
+            id: "orderNowSetting",
+            header: t("orderNowSetting", { defaultValue: "Order Now Settings" }),
+            cell: ({ row }) => (
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        openOrderNow(row.original.orderNowSetting);
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+                >
+                    <Eye className="w-3.5 h-3.5" />
+                    {t("view", { defaultValue: "View" })}
+                </button>
+            )
+        },
         {
             id: "workingHours",
             header: t("workingHours", { defaultValue: "Working Hours" }),
@@ -241,6 +306,24 @@ export default function Setting() {
                 editApiUrl="/api/restaurant/restaurantsetting"
                 onEdit={(settingItem) => navigate(`/setting/edit/${settingItem.id}`)}
             />
+
+            <Dialog open={!!orderNowSetting} onOpenChange={(open) => !open && setOrderNowSetting(null)}>
+                <DialogContent className="sm:max-w-sm max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>{t("orderNowSetting", { defaultValue: "Order Now Settings" })}</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-2">
+                        {Object.entries(orderNowSetting || {}).map(([key, value]) => (
+                            <div key={key} className="flex items-center justify-between border rounded-lg px-3 py-2 text-sm">
+                                <span>{t(`orderNowSetting_${key}`, { defaultValue: key })}</span>
+                                <span className={`px-2 py-0.5 rounded text-xs ${value ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                    {value ? t("enabled", { defaultValue: "Enabled" }) : t("disabled", { defaultValue: "Disabled" })}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {isDialogOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
