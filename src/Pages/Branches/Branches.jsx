@@ -7,6 +7,7 @@ import { Eye } from 'lucide-react';
 import FoodListDialog from './FoodListDialog';
 import { useTranslation } from "@/hooks/useTranslation";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Restaurant() {
     const navigate = useNavigate();
@@ -17,6 +18,9 @@ export default function Restaurant() {
     const [selectedRestaurant, setSelectedRestaurant] = useState(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [globalVisaStatus, setGlobalVisaStatus] = useState(false);
+
+    const [modulesBranch, setModulesBranch] = useState(null);
+    const branchModules = [].concat(modulesBranch?.modules || []);
 
     const openFoodDialog = (restaurantId) => {
         setSelectedRestaurant(restaurantId);
@@ -88,6 +92,20 @@ export default function Restaurant() {
         { accessorKey: 'nameAr', header: t('nameAr') },
         { accessorKey: 'nameFr', header: t('nameFr') },
         { accessorKey: "zone.name", header: t('zoneColumn') },
+        {
+            accessorKey: "modules",
+            header: t('modules') || 'Modules',
+            cell: ({ row }) => (
+                <button
+                    type="button"
+                    onClick={() => setModulesBranch(row.original)}
+                    className="flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-600 rounded-md hover:bg-blue-200 transition-colors"
+                >
+                    <Eye size={16} />
+                    {t('view') || 'View'}
+                </button>
+            )
+        },
         {
             accessorKey: "visa_status",
             header: () => (
@@ -195,6 +213,27 @@ export default function Restaurant() {
                 // 👇 الخاصية الجديدة التي تفعل الـ Dialog في هذه الصفحة فقط[cite: 3]
                 requireInactiveReason={true}
             />
+
+            <Dialog open={!!modulesBranch} onOpenChange={(open) => !open && setModulesBranch(null)}>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('modules') || 'Modules'} - {modulesBranch?.name}
+                        </DialogTitle>
+                    </DialogHeader>
+                    {branchModules.length ? (
+                        <ul className="space-y-2">
+                            {branchModules.map((module) => (
+                                <li key={module} className="border rounded-lg px-3 py-2 text-sm capitalize">
+                                    {t(module) || module}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-gray-500">{t('noModules') || 'No modules'}</p>
+                    )}
+                </DialogContent>
+            </Dialog>
 
             {isDialogOpen && (
                 <FoodListDialog

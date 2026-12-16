@@ -22,6 +22,56 @@ const LocationSync = ({ methods, location, setLocation }) => {
     return null;
 };
 
+const MODULES = ['delivery', 'takeaway', 'dine_in'];
+const MODULE_LABELS = { delivery: 'Delivery', takeaway: 'Takeaway', dine_in: 'Dine In' };
+
+// Accepts an array, a JSON string, or "all" from the API
+const normalizeModules = (value) => {
+    let list = value;
+    if (typeof list === 'string') {
+        try { list = JSON.parse(list); } catch { list = list.split(',').map(v => v.trim()); }
+    }
+    if (!Array.isArray(list)) list = list ? [list] : [];
+    return list.includes('all') ? MODULES : list.filter(v => MODULES.includes(v));
+};
+
+const ModulesSelect = ({ methods, t }) => {
+    methods.register('modules', {
+        validate: v => v?.length > 0 || t('selectAtLeastOneModule') || 'Select at least one module',
+    });
+    const selected = methods.watch('modules') || [];
+    const allSelected = MODULES.every(m => selected.includes(m));
+    const error = methods.formState.errors.modules;
+
+    const update = (next) =>
+        methods.setValue('modules', next, { shouldDirty: true, shouldValidate: true });
+
+    const toggle = (module) =>
+        update(selected.includes(module)
+            ? selected.filter(m => m !== module)
+            : [...selected, module]);
+
+    const options = [
+        { value: 'all', label: t('all') || 'All', checked: allSelected, onChange: () => update(allSelected ? [] : MODULES) },
+        ...MODULES.map(m => ({ value: m, label: t(m) || MODULE_LABELS[m], checked: selected.includes(m), onChange: () => toggle(m) })),
+    ];
+
+    return (
+        <fieldset className="space-y-2">
+            <legend className="text-sm font-medium mb-2">{t('modules') || 'Modules'}</legend>
+            <div className="flex flex-wrap gap-3">
+                {options.map(option => (
+                    <label key={option.value} className="flex items-center gap-2 border rounded-lg px-3 py-2 text-sm cursor-pointer hover:bg-muted">
+                        <input type="checkbox" className="accent-primary" checked={option.checked} onChange={option.onChange} />
+                        {option.label}
+                    </label>
+                ))}
+            </div>
+            {error && <p className="text-sm text-red-500">{error.message}</p>}
+        </fieldset>
+    );
+};
+
 const RestaurantAdd = () => {
     const { id } = useParams();
     const { state } = useLocation();
@@ -83,6 +133,7 @@ const RestaurantAdd = () => {
             ...rawData,
             cityId: String(cityId),
             zoneId: String(zoneId),
+            modules: normalizeModules(rawData.modules),
             deliveryFee: rawData.deliveryFee,
             deliveryRadiusKm: rawData.deliveryRadiusKm,
             lat: String(rawData.lat || ""),
@@ -197,6 +248,7 @@ const RestaurantAdd = () => {
 
                 return (
                     <div className="space-y-4 pt-4 border-t">
+                        <ModulesSelect methods={methods} t={t} />
                         <div className="flex items-center gap-2">
                             <MapPin className="text-primary w-5 h-5" />
                             <h3 className="text-lg font-semibold">Zone Location</h3>
