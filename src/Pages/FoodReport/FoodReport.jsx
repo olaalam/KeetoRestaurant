@@ -15,6 +15,14 @@ import {
 import { Filter, RotateCcw, DollarSign, ShoppingBag, Layers, TrendingUp } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 
+// Today as YYYY-MM-DD in the user's local time (toISOString() would use UTC)
+const getToday = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
 export default function FoodReportPage() {
   const { t, isRTL } = useTranslation();
 
@@ -22,9 +30,10 @@ export default function FoodReportPage() {
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 15 });
 
   // 1. Initial filter parameters matching the API structure
+  const today = getToday();
   const defaultParams = {
-    startDate: "2026-09-26",
-    endDate: "2026-10-19",
+    startDate: today,
+    endDate: today,
     arrangedType: "desc",
     page: 1,
     limit: 15,
