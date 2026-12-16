@@ -774,6 +774,7 @@ const handleExportExcel = async () => {
                                 updated = [...discountType, dt.value];
                               }
                               setDiscountType(updated);
+                              if (!updated.includes("coupon")) setCouponId("all");
                             }}
                           >
                             <input
@@ -791,6 +792,27 @@ const handleExportExcel = async () => {
                 )}
               </div>
             </div>
+
+            {discountType.includes("coupon") && (
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                  {t("coupon") || "Coupon"}
+                </label>
+                <Select value={couponId} onValueChange={setCouponId}>
+                  <SelectTrigger className="w-[200px] h-9 text-sm">
+                    <SelectValue placeholder={t("all") || "All"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{t("all") || "All"}</SelectItem>
+                    {selectOptions?.coupons?.map((coupon) => (
+                      <SelectItem key={coupon.id} value={coupon.id}>
+                        {getItemName(coupon)} ({coupon.code})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="flex flex-col gap-1.5 justify-center">
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
