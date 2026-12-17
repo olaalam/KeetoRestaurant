@@ -31,6 +31,15 @@ const cleanVariationsPayload = (variations = [], isWeightBased = false) => {
 
     const cleanedOptions = options.map((opt) => {
       const { weightValue, weight_value, priceMode, price_mode, ...restOption } = opt;
+      if (restOption.addons) {
+        restOption.addons = restOption.addons.map((addon) => ({
+          id: addon.addonId,
+          name: addon.name,
+          nameAr: addon.nameAr,
+          price: Number(addon.price) || 0,
+          isRequired: Boolean(addon.isRequired),
+        }));
+      }
       if (!activeWeightGroup) {
         return restOption;
       }
@@ -121,6 +130,14 @@ const FoodAdd = () => {
                 priceMode: o.priceMode || "fixed",
                 weightValue: o.weightValue || "",
                 status: o.status !== undefined ? Boolean(o.status) : true,
+                addons:
+                  o.addons?.map((a) => ({
+                    addonId: String(a.id || a.addonId || a.addonsId || ""),
+                    name: a.name || "",
+                    nameAr: a.nameAr || a.name_ar || "",
+                    price: Number(a.price) || 0,
+                    isRequired: Boolean(a.isRequired),
+                  })) || [],
               })) || [],
           })) || [],
 
@@ -702,6 +719,7 @@ const FoodAdd = () => {
                 setValue={setValue}
                 watch={watch}
                 isWeightBased={soldByValue === "weight"}
+                addonsList={selectOptions?.addons || []}
               />
             </TabsContent>
 
@@ -716,7 +734,7 @@ const FoodAdd = () => {
   );
 };
 
-const VariationsSection = ({ control, register, setValue, watch, isWeightBased }) => {
+const VariationsSection = ({ control, register, setValue, watch, isWeightBased, addonsList }) => {
   const { fields, append, remove } = useFieldArray({ control, name: "variations" });
   const { t } = useTranslation();
 
@@ -857,6 +875,7 @@ const VariationsSection = ({ control, register, setValue, watch, isWeightBased }
                 control={control}
                 register={register}
                 showWeightOptionFields={showWeightOptionFields}
+                addonsList={addonsList}
               />
             </div>
           </div>
@@ -866,7 +885,7 @@ const VariationsSection = ({ control, register, setValue, watch, isWeightBased }
   );
 };
 
-const OptionsSection = ({ nestIndex, control, register, showWeightOptionFields }) => {
+const OptionsSection = ({ nestIndex, control, register, showWeightOptionFields, addonsList }) => {
   const { fields, append, remove } = useFieldArray({ control, name: `variations.${nestIndex}.options` });
   const { t } = useTranslation();
 
@@ -955,6 +974,13 @@ const OptionsSection = ({ nestIndex, control, register, showWeightOptionFields }
         >
           <Trash2 className="h-4 w-4" />
         </Button>
+
+        <OptionAddons
+          name={`variations.${nestIndex}.options.${k}.addons`}
+          control={control}
+          register={register}
+          addonsList={addonsList}
+        />
       </div>
     ))}
 
@@ -977,6 +1003,75 @@ const OptionsSection = ({ nestIndex, control, register, showWeightOptionFields }
       >
         {t("addOptionBtn")}
       </Button>
+    </div>
+  );
+};
+
+// Addons that belong to one option
+const OptionAddons = ({ name, control, register, addonsList }) => {
+  const { fields, append, remove } = useFieldArray({ control, name });
+  const { t } = useTranslation();
+
+  const available = addonsList.filter(
+    (a) => !fields.some((f) => String(f.addonId) === String(a.id)),
+  );
+
+  const handleSelect = (value) => {
+    const addon = available.find((a) => String(a.id) === String(value));
+    if (!addon) return;
+    append({
+      addonId: String(addon.id),
+      name: addon.name || "",
+      nameAr: addon.nameAr || addon.name_ar || "",
+      price: Number(addon.price) || 0,
+      isRequired: false,
+    });
+  };
+
+  return (
+    <div className="w-full border-t pt-3 space-y-2">
+      <Label className="text-xs font-semibold">{t("productAddonsTitle")}</Label>
+
+      <div className="md:w-1/2">
+        <SearchableSelect
+          options={available.map((a) => ({ value: String(a.id), label: a.name }))}
+          value=""
+          onChange={handleSelect}
+          placeholder={t("selectAddon")}
+        />
+      </div>
+
+      {fields.map((item, k) => (
+        <div key={item.id} className="flex flex-wrap items-center gap-4 bg-white border p-3 rounded-lg">
+          <span className="flex-1 min-w-[140px] font-medium">{item.name}</span>
+
+          <div className="w-32 space-y-1">
+            <Label className="text-xs">{t("price") || "Price"}</Label>
+            <Input
+              type="number"
+              step="any"
+              min="0"
+              {...register(`${name}.${k}.price`, { valueAsNumber: true })}
+              className="bg-white"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Controller
+              name={`${name}.${k}.isRequired`}
+              control={control}
+              render={({ field }) => (
+                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+              )}
+            />
+            <Label className="text-xs">{t("requiredLabel")}</Label>
+          </div>
+
+          <Button type="button" variant="destructive" size="icon" onClick={() => remove(k)}>
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ))}
     </div>
   );
 };
