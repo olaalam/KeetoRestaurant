@@ -173,6 +173,7 @@ export const getModules = (t, orderCounts = {}) => {
         { title: t("visarepo"), url: "/visa-repo", icon: KeetoIcon, permissionKey: "report" },
         { title: t("deliveryManReport"), url: "/delivery-man-report", icon: KeetoIcon, permissionKey: "report" },
         { title: t("foodReport"), url: "/food-report", icon: KeetoIcon, permissionKey: "report" },
+        { title: t("pointsReport"), url: "/points-report", icon: Award, permissionKey: "report" },
         { title: t("appDownloads") || "App Downloads", url: "/app-downloads", icon: Smartphone, permissionKey: "report" }
 
       ],

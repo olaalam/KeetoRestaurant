@@ -108,6 +108,7 @@ import FirstOrderDiscountAdd from "./Pages/FirstOrderDiscounts/FirstOrderDiscoun
 import FirstOrderDiscounts from "./Pages/FirstOrderDiscounts/FirstOrderDiscounts";
 import DeliveryManReport from "./Pages/DeliveryManReport/DeliveryManReport";
 import FoodReportPage from "./Pages/FoodReport/FoodReport";
+import PointsReport from "./Pages/PointsReport/PointsReport";
 import Videos from "./Pages/Videos/Videos";
 import VideoDetails from "./Pages/Videos/VideoDetails";
 import PushNotification from "./Pages/PushNotification/PushNotification";
@@ -720,6 +721,10 @@ const router = createBrowserRouter([
       {
         path: "food-report",
         element: <FoodReportPage />
+      },
+      {
+        path: "points-report",
+        element: <PointsReport />
       },
       {
         path: "app-downloads",
