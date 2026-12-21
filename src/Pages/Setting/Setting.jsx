@@ -256,6 +256,11 @@ export default function Setting() {
         },
         yesNo("autoDeliverEnabled", "Auto Deliver"),
         {
+            accessorKey: "metaPixelId",
+            header: t("metaPixelId", { defaultValue: "Meta Pixel ID" }),
+            cell: ({ getValue }) => getValue() || '-'
+        },
+        {
             id: "orderNowSetting",
             header: t("orderNowSetting", { defaultValue: "Order Now Settings" }),
             cell: ({ row }) => (

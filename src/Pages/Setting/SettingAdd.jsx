@@ -102,6 +102,7 @@ const SettingPageAdd = () => {
         repeatNotificationInterval: 60,
         autoDeliverEnabled: false,
         orderNowSetting: ORDER_NOW_DEFAULTS,
+        metaPixelId: "",
         repeatNotificationStatuses: ["pending", "accepted", "preparing", "out_for_delivery"],
         schedules: [
             { dayOfWeek: 0, isOffDay: false, openingTime: "09:00", closingTime: "23:00" },
@@ -178,6 +179,7 @@ const SettingPageAdd = () => {
             repeatNotificationInterval: rawData.settings?.repeatNotificationInterval ?? 60,
             autoDeliverEnabled: rawData.settings?.autoDeliverEnabled ?? false,
             orderNowSetting: parseOrderNow(rawData.settings?.orderNowSetting ?? rawData.orderNowSetting),
+            metaPixelId: rawData.settings?.metaPixelId ?? rawData.metaPixelId ?? "",
             schedules: formattedSchedules.length > 0 ? formattedSchedules : defaultInitialData.schedules
         };
     }, [JSON.stringify(rawData)]);
@@ -234,6 +236,7 @@ const SettingPageAdd = () => {
                 repeatNotificationInterval: data.repeatNotification ? Number(data.repeatNotificationInterval) || 60 : 0,
                 autoDeliverEnabled: data.autoDeliverEnabled ?? false,
                 orderNowSetting: parseOrderNow(data.orderNowSetting),
+                metaPixelId: String(data.metaPixelId ?? "").trim(),
             },
             schedules: (data.schedules || []).map(schedule => ({
                 dayOfWeek: Number(schedule.dayOfWeek),
@@ -356,6 +359,11 @@ const SettingPageAdd = () => {
                                         </div>
                                     </>
                                 )}
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="metaPixelId" className="text-gray-700 font-medium">{t('metaPixelId', { defaultValue: 'Meta Pixel ID' })}</Label>
+                                    <Input id="metaPixelId" type="text" inputMode="numeric" dir="ltr" {...register("metaPixelId")} />
+                                </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-gray-700 font-medium">{t('resetDailyOrderTime')}</Label>
