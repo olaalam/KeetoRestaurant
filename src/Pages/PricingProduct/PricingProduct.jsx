@@ -43,6 +43,11 @@ const ICONS_BY_MODULE = {
   dine_in: UtensilsCrossed,
 };
 
+const isWeightProduct = (item) =>
+  item?.sold_by === "weight" ||
+  item?.soldBy === "weight" ||
+  item?.isWeightBased === true;
+
 const getStoredBranchId = () => {
   try {
     const authStorage = localStorage.getItem("auth-storage");
@@ -483,6 +488,77 @@ export default function PricingProduct({ branchId: branchIdProp }) {
     }
   };
 
+  // ---- Auto accept weight requests ----
+  // Keeps the new value on screen in case the menu response does not return autoAcceptWeight
+  const [weightOverrides, setWeightOverrides] = useState({});
+
+  const getWeightKey = (type, id) =>
+    `${type}:${id}:${getBranchIdForSubCategoryAction() || "all"}:${modulesParam}`;
+
+  const getAutoAcceptWeight = (type, record) =>
+    weightOverrides[getWeightKey(type, record?.id)] ?? Boolean(record?.autoAcceptWeight);
+
+  // type: "food" | "subcategories"
+  const updateAutoAcceptWeight = async (type, id, checked) => {
+    const branchId = getBranchIdForSubCategoryAction();
+    const base = `/api/restaurant/${type}/${id}`;
+    const url = branchId
+      ? `${base}/branch/${branchId}/weight-request`
+      : `${base}/weight-request`;
+    const key = getWeightKey(type, id);
+
+    try {
+      await api.put(url, {
+        serviceModule: modulesParam,
+        autoAcceptWeight: checked,
+      });
+      // A subcategory change affects its products, so drop the saved product values
+      setWeightOverrides((prev) =>
+        type === "subcategories" ? { [key]: checked } : { ...prev, [key]: checked }
+      );
+      toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الحالة بنجاح');
+      refetch();
+    } catch (error) {
+      console.error("Error updating auto accept weight:", error);
+      toast.error(t('failedToUpdateStatus') || 'فشل تحديث الحالة');
+    }
+  };
+
+  const updateAllAutoAcceptWeight = async (checked) => {
+    const weightItems = items.filter(isWeightProduct);
+    if (!weightItems.length) return;
+
+    const branchId = getBranchIdForSubCategoryAction();
+    const base = "/api/restaurant/food";
+
+    try {
+      await Promise.all(
+        weightItems.map((item) => {
+          const url = branchId
+            ? `${base}/${item.id}/branch/${branchId}/weight-request`
+            : `${base}/${item.id}/weight-request`;
+          return api.put(url, {
+            serviceModule: modulesParam,
+            autoAcceptWeight: checked,
+          });
+        })
+      );
+
+      setWeightOverrides((prev) => {
+        const next = { ...prev };
+        weightItems.forEach((item) => {
+          next[getWeightKey("food", item.id)] = checked;
+        });
+        return next;
+      });
+      toast.success(t('statusUpdatedSuccessfully') || 'تم تحديث الحالة بنجاح');
+      refetch();
+    } catch (error) {
+      console.error("Error updating all auto accept weight:", error);
+      toast.error(t('failedToUpdateStatus') || 'فشل تحديث الحالة');
+    }
+  };
+
   const currentSubCategoryFromMenu = useMemo(() => {
     const resData = productsRes?.data?.data;
     const subs = resData?.subcategories || subCategories;
@@ -723,13 +799,45 @@ export default function PricingProduct({ branchId: branchIdProp }) {
                       />
                     </div>
                   </TableHead>
+                  <TableHead className="h-14 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-4 px-6 text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <span>{t("autoAcceptWeight") || "Auto Accept Weight"}</span>
+                      <Switch
+                        checked={
+                          selectedSubCategoryId
+                            ? getAutoAcceptWeight("subcategories", currentSubCategoryFromMenu)
+                            : items.filter(isWeightProduct).length > 0 &&
+                              items
+                                .filter(isWeightProduct)
+                                .every((item) =>
+                                  getAutoAcceptWeight("food", item)
+                                )
+                        }
+                        disabled={
+                          !selectedSubCategoryId &&
+                          !items.some(isWeightProduct)
+                        }
+                        onCheckedChange={(checked) => {
+                          if (selectedSubCategoryId) {
+                            updateAutoAcceptWeight(
+                              "subcategories",
+                              selectedSubCategoryId,
+                              checked
+                            );
+                          } else {
+                            updateAllAutoAcceptWeight(checked);
+                          }
+                        }}
+                      />
+                    </div>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center h-48">
+                    <TableCell colSpan={8} className="text-center h-48">
                       <div className="flex items-center justify-center">
                         <LoadingSpinner className="h-6 w-6 text-primary" />
                       </div>
@@ -827,13 +935,26 @@ export default function PricingProduct({ branchId: branchIdProp }) {
                             )}
                           </div>
                         </TableCell>
+
+                        <TableCell className="py-4 px-6 text-center">
+                          <div className="flex items-center justify-center">
+                            {isWeightProduct(item) && (
+                              <Switch
+                                checked={getAutoAcceptWeight("food", item)}
+                                onCheckedChange={(checked) =>
+                                  updateAutoAcceptWeight("food", item.id, checked)
+                                }
+                              />
+                            )}
+                          </div>
+                        </TableCell>
                       </TableRow>
                     );
                   })
                 ) : (
                   <TableRow>
                     <TableCell
-                      colSpan={7}
+                      colSpan={8}
                       className="text-center h-48 text-sm text-slate-400 font-medium"
                     >
                       {t("noDataFound") || "No data found"}
