@@ -6,6 +6,19 @@ import { useParams } from 'react-router-dom';
 import { Badge } from "@/components/ui/badge"; 
 import { useTranslation } from "@/hooks/useTranslation"; // استيراد هوك الترجمة
 
+const getTransactions = (response) => {
+    const payload =
+        response?.data?.data?.data ??
+        response?.data?.data ??
+        response?.data ??
+        response;
+
+    if (Array.isArray(payload)) return payload;
+
+    const items = payload?.transactions ?? payload?.items ?? payload?.data;
+    return Array.isArray(items) ? items : [];
+};
+
 export default function Transaction() {
     const { restaurantId } = useParams();
     const { t, isRTL } = useTranslation(); // تفعيل هوك الترجمة ومعرفة الاتجاه الحالي
@@ -15,7 +28,7 @@ export default function Transaction() {
         queryKey: ['transactions', restaurantId],
         queryFn: async () => {
             const res = await api.get(`/api/restaurant/wallets/transactions`);
-            return res.data?.data?.data || [];
+            return getTransactions(res.data);
         }
     });
 

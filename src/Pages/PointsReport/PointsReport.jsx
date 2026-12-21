@@ -16,11 +16,12 @@ const REPORT_FILTERS = {
   startDate: "",
   endDate: "",
   sortOrder: "desc",
-  sortBy: "createdAt",
+  sortBy: "lastActivity",
 };
 
 const TRANSACTION_FILTERS = {
   ...REPORT_FILTERS,
+  sortBy: "createdAt",
   userId: "",
   type: "all",
 };
@@ -41,6 +42,29 @@ const buildParams = (filters, pagination) => {
 
   return params;
 };
+
+// Unwraps the API response down to the level that holds "pagination".
+const readResponse = (response) => {
+  let node = response;
+  while (node && !node.pagination && node.data) node = node.data;
+
+  const body = node?.data ?? node?.items ?? node;
+
+  return {
+    items: Array.isArray(body) ? body : body?.customers ?? [],
+    summary: body?.summary ?? node?.summary,
+    totalPages: node?.pagination?.totalPages ?? node?.totalPages ?? 1,
+  };
+};
+
+const getSummaryCards = (summary, t) => [
+  [t("earnedPoints") || "Earned Points", summary.points?.earned],
+  [t("redeemedPoints") || "Redeemed Points", summary.points?.redeemed],
+  [t("outstandingBalance") || "Outstanding Balance", summary.points?.outstandingBalance],
+  [t("outstandingCost") || "Outstanding Cost", summary.cost?.outstandingCost],
+  [t("redeemedCost") || "Redeemed Cost", summary.cost?.redeemedCost],
+  [t("customersWithBalance") || "Customers With Balance", summary.customers?.withBalance],
+];
 
 export default function PointsReport() {
   const { t } = useTranslation();
@@ -74,11 +98,13 @@ export default function PointsReport() {
     enabled: activeTab === "transactions",
   });
 
+  const report = readResponse(reportQuery.data);
+  const transactions = readResponse(transactionQuery.data);
+
   const updateFilters = (setFilters, setPagination, key, value) => {
     setFilters((previous) => ({ ...previous, [key]: value }));
     setPagination((previous) => ({ ...previous, pageIndex: 0 }));
   };
-
   return (
     <div className="p-6 space-y-6">
       <div>
@@ -124,12 +150,25 @@ export default function PointsReport() {
               setReportPagination({ pageIndex: 0, pageSize: 15 });
             }}
           />
+          {report.summary && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+              {getSummaryCards(report.summary, t).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 shadow-sm"
+                >
+                  <p className="text-sm text-slate-500">{label}</p>
+                  <p className="text-2xl font-bold">{value ?? 0}</p>
+                </div>
+              ))}
+            </div>
+          )}
           <PointsReportTable
-            data={reportQuery.data?.items ?? []}
+            data={report.items}
             isLoading={reportQuery.isLoading || reportQuery.isFetching}
             pagination={reportPagination}
             setPagination={setReportPagination}
-            pageCount={reportQuery.data?.totalPages ?? 1}
+            pageCount={report.totalPages}
           />
         </>
       ) : (
@@ -152,13 +191,13 @@ export default function PointsReport() {
             }}
           />
           <PointsTransactionsTable
-            data={transactionQuery.data?.items ?? []}
+            data={transactions.items}
             isLoading={
               transactionQuery.isLoading || transactionQuery.isFetching
             }
             pagination={transactionPagination}
             setPagination={setTransactionPagination}
-            pageCount={transactionQuery.data?.totalPages ?? 1}
+            pageCount={transactions.totalPages}
           />
         </>
       )}

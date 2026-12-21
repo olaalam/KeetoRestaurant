@@ -22,23 +22,19 @@ export default function PointsTransactionsTable({
 
   const columns = [
     {
-      accessorKey: "userName",
+      accessorKey: "customer.name",
       header: t("customer") || "Customer",
-      cell: ({ row }) =>
-        row.original.userName ||
-        row.original.user?.name ||
-        row.original.user?.phone ||
-        row.original.userId ||
-        "-",
+      cell: ({ row }) => row.original.customer?.name || "-",
     },
     {
-      accessorKey: "branchName",
+      accessorKey: "customer.phone",
+      header: t("phone") || "Phone",
+      cell: ({ row }) => row.original.customer?.phone || "-",
+    },
+    {
+      accessorKey: "branch.name",
       header: t("branch") || "Branch",
-      cell: ({ row }) =>
-        row.original.branchName ||
-        row.original.branch?.name ||
-        row.original.branchId ||
-        "-",
+      cell: ({ row }) => row.original.branch?.name || "-",
     },
     {
       accessorKey: "type",
@@ -46,22 +42,31 @@ export default function PointsTransactionsTable({
       cell: ({ row }) => getTypeLabel(row.original.type, t),
     },
     {
-      accessorKey: "points",
+      accessorKey: "change",
       header: t("points") || "Points",
-      cell: ({ row }) =>
-        row.original.points ??
-        row.original.amount ??
-        row.original.pointsChange ??
-        0,
+      cell: ({ row }) => {
+        const change = row.original.change ?? 0;
+        return (
+          <span dir="ltr" className={change < 0 ? "text-red-600" : "text-green-600"}>
+            {change > 0 ? `+${change}` : change}
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "balanceBefore",
+      header: t("balanceBefore") || "Balance Before",
+      cell: ({ row }) => row.original.balanceBefore ?? "-",
     },
     {
       accessorKey: "balanceAfter",
       header: t("balanceAfter") || "Balance After",
-      cell: ({ row }) =>
-        row.original.balanceAfter ??
-        row.original.pointsBalance ??
-        row.original.balance ??
-        "-",
+      cell: ({ row }) => row.original.balanceAfter ?? "-",
+    },
+    {
+      accessorKey: "order.orderNumber",
+      header: t("orderNumber") || "Order Number",
+      cell: ({ row }) => row.original.order?.orderNumber || "-",
     },
     {
       accessorKey: "createdAt",
@@ -69,9 +74,9 @@ export default function PointsTransactionsTable({
       cell: ({ row }) => formatDate(row.original.createdAt),
     },
     {
-      accessorKey: "description",
+      accessorKey: "note",
       header: t("description") || "Description",
-      cell: ({ row }) => row.original.description || row.original.reason || "-",
+      cell: ({ row }) => row.original.note || "-",
     },
   ];
 

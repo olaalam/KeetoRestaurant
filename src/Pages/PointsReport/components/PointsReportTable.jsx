@@ -1,22 +1,6 @@
 import GenericDataTable from "@/components/GenericDataTable";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const getName = (row) =>
-  row.userName ||
-  row.customerName ||
-  row.name ||
-  row.phone ||
-  row.user?.name ||
-  row.user?.phone ||
-  "-";
-
-const getBranch = (row) =>
-  row.branchName ||
-  row.branch?.name ||
-  row.branch?.nameAr ||
-  row.branchId ||
-  "-";
-
 const formatDate = (value) =>
   value ? new Date(value).toLocaleString() : "-";
 
@@ -31,53 +15,54 @@ export default function PointsReportTable({
 
   const columns = [
     {
-      accessorKey: "userName",
+      accessorKey: "name",
       header: t("customer") || "Customer",
-      cell: ({ row }) => getName(row.original),
+      cell: ({ row }) => row.original.name || "-",
     },
     {
       accessorKey: "phone",
       header: t("phone") || "Phone",
-      cell: ({ row }) =>
-        row.original.phone || row.original.user?.phone || "-",
+      cell: ({ row }) => row.original.phone || "-",
     },
     {
-      accessorKey: "branchName",
-      header: t("branch") || "Branch",
-      cell: ({ row }) => getBranch(row.original),
+      accessorKey: "totalOrders",
+      header: t("totalOrders") || "Total Orders",
+      cell: ({ row }) => row.original.totalOrders ?? 0,
     },
     {
-      accessorKey: "totalPoints",
-      header: t("totalPoints") || "Total Points",
-      cell: ({ row }) =>
-        row.original.totalPoints ??
-        row.original.earnedPoints ??
-        row.original.points ??
-        0,
+      accessorKey: "balance",
+      header: t("balance") || "Balance",
+      cell: ({ row }) => row.original.balance ?? 0,
     },
     {
-      accessorKey: "availablePoints",
-      header: t("availablePoints") || "Available Points",
-      cell: ({ row }) =>
-        row.original.availablePoints ??
-        row.original.currentPoints ??
-        row.original.pointsBalance ??
-        row.original.balance ??
-        0,
+      accessorKey: "balanceCost",
+      header: t("balanceCost") || "Balance Cost",
+      cell: ({ row }) => row.original.balanceCost ?? 0,
     },
     {
-      accessorKey: "redeemedPoints",
+      accessorKey: "earned",
+      header: t("earnedPoints") || "Earned Points",
+      cell: ({ row }) => row.original.earned ?? 0,
+    },
+    {
+      accessorKey: "redeemed",
       header: t("redeemedPoints") || "Redeemed Points",
-      cell: ({ row }) =>
-        row.original.redeemedPoints ??
-        row.original.usedPoints ??
-        0,
+      cell: ({ row }) => row.original.redeemed ?? 0,
     },
     {
-      accessorKey: "updatedAt",
-      header: t("updatedAt") || "Updated At",
-      cell: ({ row }) =>
-        formatDate(row.original.updatedAt || row.original.createdAt),
+      accessorKey: "redemptions",
+      header: t("redemptions") || "Redemptions",
+      cell: ({ row }) => row.original.redemptions ?? 0,
+    },
+    {
+      accessorKey: "redeemedCost",
+      header: t("redeemedCost") || "Redeemed Cost",
+      cell: ({ row }) => row.original.redeemedCost ?? 0,
+    },
+    {
+      accessorKey: "lastActivityAt",
+      header: t("lastActivity") || "Last Activity",
+      cell: ({ row }) => formatDate(row.original.lastActivityAt),
     },
   ];
 

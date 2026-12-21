@@ -21,6 +21,7 @@ const getItems = (payload) => {
 
   const items =
     payload?.points ??
+    payload?.customers ??
     payload?.users ??
     payload?.transactions ??
     payload?.items ??
@@ -41,6 +42,8 @@ const normalizeResponse = (response, itemKey) => {
   const pagination =
     container?.pagination ??
     payload?.pagination ??
+    response?.data?.pagination ??
+    response?.data?.data?.pagination ??
     response?.pagination ??
     {};
 

@@ -85,10 +85,23 @@ export default function PointsReportFilters({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="createdAt">{t("date") || "Date"}</SelectItem>
-              <SelectItem value="points">{t("points") || "Points"}</SelectItem>
-              <SelectItem value="userName">{t("customer") || "Customer"}</SelectItem>
-              <SelectItem value="branchName">{t("branch") || "Branch"}</SelectItem>
+              {transaction ? (
+                <>
+                  <SelectItem value="createdAt">{t("date") || "Date"}</SelectItem>
+                  <SelectItem value="points">{t("points") || "Points"}</SelectItem>
+                  <SelectItem value="userName">{t("customer") || "Customer"}</SelectItem>
+                  <SelectItem value="branchName">{t("branch") || "Branch"}</SelectItem>
+                </>
+              ) : (
+                <>
+                  <SelectItem value="lastActivity">{t("lastActivity") || "Last Activity"}</SelectItem>
+                  <SelectItem value="name">{t("customer") || "Customer"}</SelectItem>
+                  <SelectItem value="balance">{t("balance") || "Balance"}</SelectItem>
+                  <SelectItem value="earned">{t("earnedPoints") || "Earned Points"}</SelectItem>
+                  <SelectItem value="redeemed">{t("redeemedPoints") || "Redeemed Points"}</SelectItem>
+                  <SelectItem value="redeemedCost">{t("redeemedCost") || "Redeemed Cost"}</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
         </div>
