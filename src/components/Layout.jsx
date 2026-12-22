@@ -37,10 +37,24 @@ import { useNotifications } from "@/context/NotificationContext";
 export default function Layout() {
   const storedModule = useSidebarStore((state) => state.activeModule);
   const setActiveModule = useSidebarStore((state) => state.setActiveModule);
-  const { setLogout, user } = useAuthStore((state) => state);
+  const { setLogout, user, refreshToken } = useAuthStore((state) => state);
   const { t, isRTL } = useTranslation();
   const { theme, setTheme } = useThemeStore();
   const canViewNotifications = hasPermission(user, "notification", "View");
+
+  const handleLogout = async () => {
+    try {
+      await api.post('/api/restaurant/auth/logout', {
+        refreshToken,
+        deviceType: 'web',
+      });
+    } catch (error) {
+      toast.error(error?.response?.data?.error?.message || 'Failed to log out');
+    } finally {
+      setLogout();
+      navigate('/login', { replace: true });
+    }
+  };
 
   // ---- Restaurant / Branch Online / Offline Status ----
   const { data: settingsRes, refetch: refetchSettings } = useGet(
@@ -783,7 +797,7 @@ export default function Layout() {
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
-                        onClick={setLogout}
+                        onClick={handleLogout}
                         className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-600"
                       >
                         <LogOut size={16} />

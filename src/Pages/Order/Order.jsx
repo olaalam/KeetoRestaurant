@@ -22,6 +22,7 @@ import useAuthStore from "../../store/useAuthStore";
 import { hasExplicitPermission, hasPermission } from "@/lib/permissions";
 import OrdersSummaryCards from "./OrdersSummaryCards";
 import { exportOrdersToExcel } from "./Exportorderstoexcel";
+import { createMissingOrderColumns } from "./orderTableColumns";
 
 export default function Order() {
   const navigate = useNavigate();
@@ -208,7 +209,7 @@ const handleExportExcel = async () => {
       setIsExporting(true);
       await exportOrdersToExcel({
         orders,
-        columns,
+        columns: tableColumns,
         summary,
         t,
         rtl: language === "ar",
@@ -529,6 +530,10 @@ const handleExportExcel = async () => {
         </div>
       ),
     },
+  ];
+  const tableColumns = [
+    ...columns,
+    ...createMissingOrderColumns(orders, columns, t),
   ];
 
   return (
@@ -914,7 +919,7 @@ const handleExportExcel = async () => {
 
       <GenericDataTable
         title={t("ordersManagement")}
-        columns={columns}
+        columns={tableColumns}
         data={orders}
         isLoading={isLoading}
         queryKey={`orders-${status}`}

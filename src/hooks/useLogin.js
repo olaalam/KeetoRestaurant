@@ -9,16 +9,20 @@ export const useLogin = () => {
 
     return useMutation({
         mutationFn: async (credentials) => {
-            const { data } = await api.post('/api/restaurant/auth/login', credentials);
+            const { data } = await api.post('/api/restaurant/auth/login', {
+                ...credentials,
+                deviceType: credentials.deviceType || 'web',
+            });
             return data;
         },
         onSuccess: (res) => {
             const userData = res.data?.admin;
             const token = res.data?.token;
+            const refreshToken = res.data?.refreshToken;
             const schedules = res.data?.schedules; // 👈 استخراج الجداول من الاستجابة
 
-            if (userData && token) {
-                setLogin(userData, token, schedules); // 👈 تمريرها لدالة الحفظ
+            if (userData && token && refreshToken) {
+                setLogin(userData, token, schedules, refreshToken); // 👈 تمريرها لدالة الحفظ
                 toast.success(`Welcome ${userData.name}`);
             } else {
                 toast.error('Unexpected response format');

@@ -10,10 +10,12 @@ import { Loader2, Save, Lock, User, Mail, Phone } from "lucide-react";
 import { toast } from 'sonner';
 import { useTranslation } from "@/hooks/useTranslation";
 import LoadingSpinner from '@/components/LoadingSpinner';
+import useAuthStore from '@/store/useAuthStore';
 
 export default function Profile() {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
+    const setRefreshToken = useAuthStore((state) => state.setRefreshToken);
 
     // --- 1. فورم البيانات الأساسية ---
     const profileForm = useForm({
@@ -68,7 +70,15 @@ export default function Profile() {
             const { data } = await api.put('/api/restaurant/Profile/change-password', payload);
             return data;
         },
-        onSuccess: () => {
+        onSuccess: (response) => {
+            const refreshToken = response?.data?.refreshToken || response?.refreshToken;
+
+            if (!refreshToken) {
+                toast.error(t("failedToChangePassword") || "فشل تغيير كلمة المرور");
+                return;
+            }
+
+            setRefreshToken(refreshToken);
             toast.success(t("passwordChangedSuccessfully") || "تم تغيير كلمة المرور بنجاح");
             passwordForm.reset(); // تفريغ حقول كلمة المرور بعد النجاح
         },
