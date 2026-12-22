@@ -20,20 +20,27 @@ import autoTable from "jspdf-autotable";
 import { useTranslation } from "@/hooks/useTranslation";
 import { toast } from "sonner";
 
-const getTodayDateString = () => {
+const getTodayDateTimeString = () => {
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return `${year}-${month}-${day}T00:00`;
 };
+
+const normalizeDateTimeInput = (value) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00` : value;
 
 export default function VisaRepo() {
   const params = useParams();
 const { t, language } = useTranslation();
 
-  const [startDate, setStartDate] = useState(params.startDate || getTodayDateString());
-  const [endDate, setEndDate] = useState(params.endDate || "");
+  const [startDate, setStartDate] = useState(
+    normalizeDateTimeInput(params.startDate || getTodayDateTimeString())
+  );
+  const [endDate, setEndDate] = useState(
+    normalizeDateTimeInput(params.endDate || "")
+  );
   const [branchId, setBranchId] = useState(params.branchId || "");
   const [status, setStatus] = useState(params.status || "all");
 
@@ -270,7 +277,7 @@ const ordersTableData = rawOrders.map((order) => ({
             {t("startDate")}
           </label>
           <input
-            type="date"
+            type="datetime-local"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             className="px-3 py-2 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300"
@@ -282,7 +289,7 @@ const ordersTableData = rawOrders.map((order) => ({
             {t("endDate")}
           </label>
           <input
-            type="date"
+            type="datetime-local"
             value={endDate}
             min={startDate || undefined}
             onChange={(e) => setEndDate(e.target.value)}

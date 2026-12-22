@@ -25,9 +25,9 @@ const navigate = useNavigate();
   // فلترة بيانات التقييمات العامة
   const filteredGeneralRatings = ratings.filter((item) => {
     if (!item.createdAt) return true;
-    const itemDate = new Date(item.createdAt).toISOString().split("T")[0];
-    if (startDateGeneral && itemDate < startDateGeneral) return false;
-    if (endDateGeneral && itemDate > endDateGeneral) return false;
+    const itemTime = new Date(item.createdAt).getTime();
+    if (startDateGeneral && itemTime < new Date(startDateGeneral).getTime()) return false;
+    if (endDateGeneral && itemTime > new Date(endDateGeneral).getTime()) return false;
     return true;
   });
 
@@ -120,9 +120,9 @@ customerRatingsList.forEach((item) => {
   // فلترة بيانات الطلبات
   const filteredCustomerOrders = flattenedCustomerOrders.filter((item) => {
     if (!item.orderCreatedAt) return true;
-    const orderDate = new Date(item.orderCreatedAt).toISOString().split("T")[0];
-    if (startDateCustomer && orderDate < startDateCustomer) return false;
-    if (endDateCustomer && orderDate > endDateCustomer) return false;
+    const orderTime = new Date(item.orderCreatedAt).getTime();
+    if (startDateCustomer && orderTime < new Date(startDateCustomer).getTime()) return false;
+    if (endDateCustomer && orderTime > new Date(endDateCustomer).getTime()) return false;
     return true;
   });
 
@@ -224,7 +224,7 @@ const customerOrderColumns = [
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-slate-500">{t("fromDate") || "From Date"}:</span>
               <input 
-                type="date" 
+                type="datetime-local"
                 value={startDateGeneral} 
                 onChange={(e) => setStartDateGeneral(e.target.value)}
                 className="border rounded-lg px-3 py-1.5 text-sm bg-transparent dark:border-slate-800"
@@ -233,7 +233,7 @@ const customerOrderColumns = [
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-slate-500">{t("toDate") || "To Date"}:</span>
               <input 
-                type="date" 
+                type="datetime-local"
                 value={endDateGeneral} 
                 onChange={(e) => setEndDateGeneral(e.target.value)}
                 className="border rounded-lg px-3 py-1.5 text-sm bg-transparent dark:border-slate-800"
@@ -280,7 +280,7 @@ const customerOrderColumns = [
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-slate-500">{t("fromDate") || "From Date"}:</span>
               <input 
-                type="date" 
+                type="datetime-local"
                 value={startDateCustomer} 
                 onChange={(e) => setStartDateCustomer(e.target.value)}
                 className="border rounded-lg px-3 py-1.5 text-sm bg-transparent dark:border-slate-800"
@@ -289,7 +289,7 @@ const customerOrderColumns = [
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-slate-500">{t("toDate") || "To Date"}:</span>
               <input 
-                type="date" 
+                type="datetime-local"
                 value={endDateCustomer} 
                 onChange={(e) => setEndDateCustomer(e.target.value)}
                 className="border rounded-lg px-3 py-1.5 text-sm bg-transparent dark:border-slate-800"

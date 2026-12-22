@@ -226,7 +226,7 @@ export default function Dashboard() {
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-slate-600">{t("From") || "من"}:</label>
                                     <Input 
-                                        type="date" 
+                                        type="datetime-local"
                                         value={customStartDate} 
                                         onChange={(e) => setCustomStartDate(e.target.value)} 
                                         className="h-9 text-xs rounded-xl"
@@ -235,7 +235,7 @@ export default function Dashboard() {
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-slate-600">{t("To") || "إلى"}:</label>
                                     <Input 
-                                        type="date" 
+                                        type="datetime-local"
                                         value={customEndDate} 
                                         onChange={(e) => setCustomEndDate(e.target.value)} 
                                         className="h-9 text-xs rounded-xl"

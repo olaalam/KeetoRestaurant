@@ -59,7 +59,7 @@ export default function PointsReportFilters({
         <div className="space-y-1.5">
           <Label>{t("startDate") || "Start Date"}</Label>
           <Input
-            type="date"
+            type="datetime-local"
             value={filters.startDate}
             onChange={(event) => onChange("startDate", event.target.value)}
           />
@@ -68,7 +68,7 @@ export default function PointsReportFilters({
         <div className="space-y-1.5">
           <Label>{t("endDate") || "End Date"}</Label>
           <Input
-            type="date"
+            type="datetime-local"
             min={filters.startDate || undefined}
             value={filters.endDate}
             onChange={(event) => onChange("endDate", event.target.value)}

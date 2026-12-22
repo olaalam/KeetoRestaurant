@@ -32,8 +32,8 @@ export default function FoodReportPage() {
   // 1. Initial filter parameters matching the API structure
   const today = getToday();
   const defaultParams = {
-    startDate: today,
-    endDate: today,
+    startDate: `${today}T00:00`,
+    endDate: `${today}T23:59`,
     arrangedType: "desc",
     page: 1,
     limit: 15,
@@ -200,7 +200,7 @@ export default function FoodReportPage() {
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t("startDate") || "Start Date"}</Label>
             <Input
-              type="date"
+              type="datetime-local"
               value={filters.startDate}
               onChange={(e) => handleFilterChange("startDate", e.target.value)}
               className="h-10 text-xs rounded-xl"
@@ -210,7 +210,7 @@ export default function FoodReportPage() {
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t("endDate") || "End Date"}</Label>
             <Input
-              type="date"
+              type="datetime-local"
               value={filters.endDate}
               onChange={(e) => handleFilterChange("endDate", e.target.value)}
               className="h-10 text-xs rounded-xl"

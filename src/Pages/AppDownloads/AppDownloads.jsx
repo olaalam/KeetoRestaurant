@@ -230,7 +230,7 @@ export default function AppDownloads() {
           <div className="space-y-1.5">
             <Label>{t("from") || "From"}</Label>
             <Input
-              type="date"
+              type="datetime-local"
               value={filters.from}
               onChange={(event) => updateFilter("from", event.target.value)}
             />
@@ -238,7 +238,7 @@ export default function AppDownloads() {
           <div className="space-y-1.5">
             <Label>{t("to") || "To"}</Label>
             <Input
-              type="date"
+              type="datetime-local"
               value={filters.to}
               onChange={(event) => updateFilter("to", event.target.value)}
             />

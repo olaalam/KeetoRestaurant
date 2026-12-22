@@ -247,7 +247,7 @@ export default function WalletPage() {
                     <div className="flex items-center gap-2 bg-white border border-gray-200 p-2 rounded-lg shadow-sm transition-shadow focus-within:shadow-md focus-within:border-yellow-400">
                         <Calendar size={18} className="text-gray-400" />
                         <input
-                            type="date"
+                            type="datetime-local"
                             value={startDate}
                             onChange={(e) => setStartDate(e.target.value)}
                             className="text-xs md:text-sm border-none outline-none text-gray-700 bg-transparent"
@@ -255,7 +255,7 @@ export default function WalletPage() {
                         />
                         <span className="text-gray-400">-</span>
                         <input
-                            type="date"
+                            type="datetime-local"
                             value={endDate}
                             onChange={(e) => setEndDate(e.target.value)}
                             className="text-xs md:text-sm border-none outline-none text-gray-700 bg-transparent"

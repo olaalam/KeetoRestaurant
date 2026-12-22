@@ -43,9 +43,9 @@ const num = (v) => {
 const fmtMoney = (v) =>
     num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const toInputDate = (d) => {
+const toInputDateTime = (d, time) => {
     const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${time}`;
 };
 
 const pickArray = (...candidates) => {
@@ -383,8 +383,8 @@ export default function DeliveryManReport() {
         queryKey: ['delivery-man-report', filters],
         queryFn: async () => {
             const params = {};
-            if (filters.startDate) params.startDate = new Date(`${filters.startDate}T00:00:00`).toISOString();
-            if (filters.endDate) params.endDate = new Date(`${filters.endDate}T23:59:59.999`).toISOString();
+            if (filters.startDate) params.startDate = new Date(filters.startDate).toISOString();
+            if (filters.endDate) params.endDate = new Date(filters.endDate).toISOString();
             if (filters.deliveryManId && filters.deliveryManId !== 'all') params.deliveryManId = filters.deliveryManId;
             if (filters.branchId && filters.branchId !== 'all') params.branchId = filters.branchId;
             if (filters.status && filters.status !== 'all') params.status = filters.status;
@@ -418,8 +418,8 @@ export default function DeliveryManReport() {
         start.setDate(end.getDate() - (days - 1));
         setFilters((prev) => ({
             ...prev,
-            startDate: toInputDate(start),
-            endDate: toInputDate(end),
+            startDate: toInputDateTime(start, '00:00'),
+            endDate: toInputDateTime(end, '23:59'),
         }));
     };
 
@@ -628,7 +628,7 @@ export default function DeliveryManReport() {
                     <div className="space-y-1">
                         <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400">{L('From date', 'من تاريخ')}</Label>
                         <Input
-                            type="date"
+                            type="datetime-local"
                             value={filters.startDate}
                             onChange={(e) => handleFilterChange('startDate', e.target.value)}
                             className="h-9 text-xs rounded-xl border-slate-200 dark:border-slate-800"
@@ -638,7 +638,7 @@ export default function DeliveryManReport() {
                     <div className="space-y-1">
                         <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400">{L('To date', 'إلى تاريخ')}</Label>
                         <Input
-                            type="date"
+                            type="datetime-local"
                             value={filters.endDate}
                             onChange={(e) => handleFilterChange('endDate', e.target.value)}
                             className="h-9 text-xs rounded-xl border-slate-200 dark:border-slate-800"
