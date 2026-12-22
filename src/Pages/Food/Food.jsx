@@ -204,6 +204,19 @@ const Foods = () => {
         });
     }, [availableSubCategories, subCategorySearch, currentLang]);
 
+    // 💡 الأقسام المفلترة حسب نص البحث
+    const filteredCategories = (selectData.categories || []).filter((cat) =>
+        getLocalizedName(cat, currentLang).toLowerCase().includes(categorySearch.trim().toLowerCase())
+    );
+
+    // تغيير القسم: نرجّع القسم الفرعي لـ "الكل" ونرجع لأول صفحة
+    const handleCategoryChange = (value) => {
+        setSelectedCategory(value);
+        setSelectedSubCategory('all');
+        setSubCategorySearch('');
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+    };
+
     const handleClearFilter = () => {
         setSelectedCategory('all');
         setSelectedSubCategory('all');
@@ -765,6 +778,33 @@ const Foods = () => {
                     </div>
 
                     <div className="w-full sm:w-56">
+                        <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder={t('category') || 'القسم'} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <div className="p-2 sticky top-0 bg-white z-10 border-b">
+                                    <Input
+                                        placeholder={t('search') || 'بحث...'}
+                                        value={categorySearch}
+                                        onChange={(e) => setCategorySearch(e.target.value)}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                        className="h-8 text-xs"
+                                    />
+                                </div>
+                                <SelectItem value="all">
+                                    {t('allCategories') || 'كل الأقسام'}
+                                </SelectItem>
+                                {filteredCategories.map((cat) => (
+                                    <SelectItem key={cat.id} value={String(cat.id)}>
+                                        {getLocalizedName(cat, currentLang)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="w-full sm:w-56">
                         <Select value={selectedSubCategory} onValueChange={setSelectedSubCategory}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder={t('subcategory') || 'القسم الفرعي'} />
@@ -793,7 +833,7 @@ const Foods = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    {(selectedSubCategory !== 'all') && (
+                    {(selectedCategory !== 'all' || selectedSubCategory !== 'all') && (
                         <Button
                             variant="ghost"
                             size="sm"
