@@ -109,9 +109,9 @@ export const getModules = (t, orderCounts = {}) => {
       name: t("Marketing"),
       key: "marketing",
       items: [
-        { title: t("social"), url: "/social", icon: ShoppingBag },
+
         { title: t("offers"), url: "/discount", icon: ShoppingBag },
-        { title: t("taxes"), url: "/taxes", icon: ShoppingBag },
+
         { title: t("coupon"), url: "/coupon", icon: ShoppingBag },
         { title: t("freedelivery"), url: "/free-delivery", icon: ShoppingBag },
         { title: t("rating"), url: "/rating", icon: ShoppingBag },
@@ -122,7 +122,7 @@ export const getModules = (t, orderCounts = {}) => {
         { title: t("upselling"), url: "/upselling", icon: ShoppingBag },
         { title: t("bundle"), url: "/bundle", icon: ShoppingBag },
         { title: t("firstOrderDiscount"), url: "/first-order-discounts", icon: ShoppingBag },
-        { title: t("helpVideo"), url: "/videos", icon: ShoppingBag },
+
         { title: t("pushedNotification") || "إشعار موجه", url: "/push-notification", icon: ShoppingBag },
 
       ],
@@ -192,6 +192,9 @@ export const getModules = (t, orderCounts = {}) => {
         { title: t("setting"), url: "/setting", icon: ShoppingBag },
         { title: t("delayOrder"), url: "/delay-order", icon: ShoppingBag },
         { title: t("orderSetting"), url: "/order-setting", icon: ShoppingBag },
+        { title: t("social"), url: "/social", icon: ShoppingBag },
+        { title: t("taxes"), url: "/taxes", icon: ShoppingBag },
+        { title: t("helpVideo"), url: "/videos", icon: ShoppingBag },
 
       ],
     },

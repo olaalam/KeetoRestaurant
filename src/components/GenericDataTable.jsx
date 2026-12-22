@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import {
   useReactTable,
@@ -69,6 +69,78 @@ const getSavedPageSize = () => {
   return savedSize ? Number(savedSize) : 15;
 };
 
+// Sticky header with a horizontal scrollbar right under it.
+// The header is a separate table so CSS "sticky" can work; its column widths are copied from the body table.
+const useStickyTableHeader = () => {
+  const boxRef = useRef(null);
+  const headRef = useRef(null);
+  const barRef = useRef(null);
+  const bodyRef = useRef(null);
+  const [sizes, setSizes] = useState({ columns: [], width: 0, head: 0, overflow: false, top: 0 });
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const body = bodyRef.current;
+    const tableEl = body?.querySelector("table");
+    if (!box || !tableEl) return;
+    const changed = new Map();
+
+    const measure = () => {
+      // "overflow: hidden" on a parent breaks CSS sticky, "clip" looks the same and does not
+      let top = 0;
+      let el = box.parentElement;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const style = window.getComputedStyle(el);
+        if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+          top = -parseFloat(style.paddingTop) || 0;
+          break;
+        }
+        if (style.overflowX === "hidden" || style.overflowY === "hidden") {
+          if (!changed.has(el)) changed.set(el, el.style.overflow);
+          el.style.overflow = "clip";
+        }
+        el = el.parentElement;
+      }
+
+      const cells = Array.from(tableEl.tHead?.rows[0]?.cells ?? []);
+      setSizes({
+        columns: cells.map((cell) => cell.getBoundingClientRect().width),
+        width: tableEl.getBoundingClientRect().width,
+        head: tableEl.tHead?.offsetHeight ?? 0,
+        overflow: body.scrollWidth > body.clientWidth + 1,
+        top,
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    observer.observe(tableEl);
+    tableEl.querySelectorAll("thead th").forEach((th) => observer.observe(th));
+
+    return () => {
+      observer.disconnect();
+      changed.forEach((value, el) => (el.style.overflow = value));
+    };
+  }, []);
+
+  const syncScroll = (e) => {
+    const { scrollLeft } = e.currentTarget;
+    [headRef.current, barRef.current, bodyRef.current].forEach((el) => {
+      if (el && el !== e.currentTarget && Math.abs(el.scrollLeft - scrollLeft) > 1) {
+        el.scrollLeft = scrollLeft;
+      }
+    });
+  };
+
+  // Keep the scrollbar in place when it first appears
+  useEffect(() => {
+    if (sizes.overflow) barRef.current.scrollLeft = bodyRef.current.scrollLeft;
+  }, [sizes.overflow]);
+
+  return { boxRef, headRef, barRef, bodyRef, sizes, syncScroll };
+};
+
 export default function GenericDataTable({
   columns,
   data = [],
@@ -89,6 +161,7 @@ export default function GenericDataTable({
   statusWithoutId = false,
   hideSearch = false, // <-- خاصية إخفاء البحث المحلي
 }) {
+  const { boxRef, headRef, barRef, bodyRef, sizes, syncScroll } = useStickyTableHeader();
   const [globalFilter, setGlobalFilter] = useState("");
   const [sorting, setSorting] = useState([]);
   const [deleteId, setDeleteId] = useState(null);
@@ -361,6 +434,20 @@ export default function GenericDataTable({
   const totalPages = controlledPageCount ?? table.getPageCount();
   const paginationRange = useMemo(() => getPaginationRange(currentPage, totalPages), [currentPage, totalPages]);
 
+  const renderHeaderRows = () =>
+    table.getHeaderGroups().map((headerGroup) => (
+      <TableRow key={headerGroup.id} className="hover:bg-transparent border-none">
+        {headerGroup.headers.map((header) => (
+          <TableHead
+            key={header.id}
+            className="h-12 px-6 align-middle text-center text-[13px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap"
+          >
+            {flexRender(header.column.columnDef.header, header.getContext())}
+          </TableHead>
+        ))}
+      </TableRow>
+    ));
+
   return (
     <div className="relative w-full min-w-0 space-y-4 sm:space-y-6">
       {/* HEADER */}
@@ -455,25 +542,45 @@ export default function GenericDataTable({
       </div>
 
       {/* TABLE BOX */}
-      <div className="rounded-2xl border border-slate-100 bg-white dark:bg-slate-950 shadow-sm overflow-hidden transition-all">
-        <div className="overflow-x-auto">
+      <div ref={boxRef} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+        {/* STICKY HEADER + SCROLLBAR */}
+        <div className="sticky z-20 rounded-t-2xl bg-slate-50 dark:bg-slate-900" style={{ top: sizes.top }}>
+          <div ref={headRef} className="overflow-hidden rounded-t-2xl [&>div]:overflow-visible">
+            <table className="table-fixed border-collapse text-sm" style={{ width: sizes.width }}>
+              <colgroup>
+                {sizes.columns.map((width, i) => (
+                  <col key={i} style={{ width }} />
+                ))}
+              </colgroup>
+              <thead>{renderHeaderRows()}</thead>
+            </table>
+          </div>
+
+          <div
+            ref={barRef}
+            onScroll={syncScroll}
+            className={cn(
+              "overflow-x-auto overflow-y-hidden border-b border-slate-200 dark:border-slate-800 px-3",
+              "[&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-transparent",
+              "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary/50",
+              "[&::-webkit-scrollbar-thumb:hover]:bg-primary",
+              !sizes.overflow && "hidden"
+            )}
+          >
+            <div className="h-px" style={{ width: Math.max(sizes.width - 24, 0) }} />
+          </div>
+        </div>
+
+        {/* BODY (its own header is hidden under the sticky one and only sets column widths) */}
+        <div
+          ref={bodyRef}
+          onScroll={syncScroll}
+          style={{ marginTop: -sizes.head }}
+          className="overflow-x-auto rounded-b-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>div]:overflow-visible"
+        >
           <Table className="min-w-[680px]">
-            <TableHeader className="bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-100">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id} className="hover:bg-transparent border-none">
-                  {headerGroup.headers.map((header) => (
-                    <TableHead
-                      key={header.id}
-                      className="h-14 align-middle text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-4 px-6 text-center"
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
+            <TableHeader className="invisible" aria-hidden="true">
+              {renderHeaderRows()}
             </TableHeader>
 
             <TableBody>

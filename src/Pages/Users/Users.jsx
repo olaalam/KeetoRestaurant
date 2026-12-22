@@ -16,8 +16,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import api from '@/api/axios';
 import UsersAdd from './UsersAdd';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Mail, Phone, Copy, Check, ArrowUpDown, Filter, RotateCcw, Search } from 'lucide-react';
+import { Mail, Phone, Copy, Check, ArrowUpDown, Filter, RotateCcw, Search, FileSpreadsheet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 const UserContactCell = ({ email, phone }) => {
     const [copied, setCopied] = useState(false);
@@ -81,6 +82,7 @@ export default function Users() {
     const [totalSpendingFilter, setTotalSpendingFilter] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [isExporting, setIsExporting] = useState(false);
 
     const queryClient = useQueryClient();
     const { t, isRTL } = useTranslation();
@@ -144,6 +146,42 @@ export default function Users() {
         setStartDate('');
         setEndDate('');
         setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+    };
+
+    const handleExportExcel = async () => {
+        setIsExporting(true);
+
+        try {
+            const response = await api.get('/api/restaurant/restaurant-users', {
+                params: {
+                    ...queryParams,
+                    page: 1,
+                    limit: 10000,
+                },
+            });
+            const users = response.data?.data?.data || response.data?.data || [];
+            const rows = (Array.isArray(users) ? users : []).map((user) => ({
+                [t('nameHeader', { defaultValue: 'Name' })]: user.name || '',
+                [t('emailHeader', { defaultValue: 'Email' })]: user.email || '',
+                [t('phoneHeader', { defaultValue: 'Phone' })]: user.phone || '',
+                [t('Points', { defaultValue: 'Points' })]: user.points ?? 0,
+                [t('totalOrders', { defaultValue: 'Total Orders' })]: user.totalOrders ?? 0,
+                [t('totalSpending', { defaultValue: 'Total Spending' })]: user.totalSpendings ?? user.spending ?? 0,
+                [t('statusHeader', { defaultValue: 'Status' })]: user.status || user.userStatus || 'active',
+                [t('restaurantName', { defaultValue: 'Restaurant' })]: user.restaurant?.name || '',
+            }));
+
+            const XLSX = await import('xlsx');
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Users');
+            XLSX.writeFile(workbook, `users-${new Date().toISOString().slice(0, 10)}.xlsx`);
+        } catch (error) {
+            console.error('Failed to export users:', error);
+            toast.error(t('failedToExport', { defaultValue: 'Failed to export Excel file' }));
+        } finally {
+            setIsExporting(false);
+        }
     };
 
     const columns = [
@@ -384,6 +422,21 @@ export default function Users() {
                     >
                         <RotateCcw className="h-4 w-4" />
                         <span className="text-xs">{t('reset', { defaultValue: 'Reset' })}</span>
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleExportExcel}
+                        disabled={isExporting}
+                        className="h-9 px-3 rounded-xl gap-1 text-emerald-600 hover:text-emerald-700"
+                    >
+                        <FileSpreadsheet className="h-4 w-4" />
+                        <span className="text-xs">
+                            {isExporting
+                                ? t('exporting', { defaultValue: 'Exporting...' })
+                                : t('downloadExcel', { defaultValue: 'Download Excel' })}
+                        </span>
                     </Button>
                 </div>
             </div>
