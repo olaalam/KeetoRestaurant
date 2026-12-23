@@ -49,7 +49,9 @@ const SliderAdd = () => {
         }
     }, [initialData]);
 
-    const types = linkOptionsData.types || [];
+    const baseTypes = linkOptionsData.types || [];
+    const types = baseTypes.includes('promocode') ? baseTypes : [...baseTypes, 'promocode'];
+    const promocodes = linkOptionsData.promocodes || linkOptionsData.promoCodes || [];
     const categories = linkOptionsData.categories || [];
     const subcategories = linkOptionsData.subcategories || [];
     const products = linkOptionsData.products || [];
@@ -141,6 +143,16 @@ const SliderAdd = () => {
             });
             break;
 
+        case 'promocode':
+            sliderFields.push({
+                name: 'promocodeId',
+                label: t('promocode') || 'Promo Code',
+                type: 'select',
+                options: promocodes.map(promo => ({ label: promo.code || promo.name, value: promo.id })),
+                required: true
+            });
+            break;
+
         default:
             break;
     }
@@ -152,7 +164,7 @@ const SliderAdd = () => {
         // تحويل حالة الـ Switch إلى نصوص ليتم إرسالها بشكل صحيح
         cleanedData.status = cleanedData.status ? 'active' : 'inactive';
 
-        const linkRelatedFields = ['link', 'categoryId', 'subcategoryId', 'foodId', 'discountId'];
+        const linkRelatedFields = ['link', 'categoryId', 'subcategoryId', 'foodId', 'discountId', 'promocodeId'];
 
         // تحديد الحقل الصحيح بناءً على linkType
         const fieldMap = {
@@ -161,7 +173,8 @@ const SliderAdd = () => {
             subcategory: 'subcategoryId',
             product: 'foodId',
             food: 'foodId',
-            discount: 'discountId'
+            discount: 'discountId',
+            promocode: 'promocodeId'
         };
 
         const activeField = fieldMap[cleanedData.linkType];
@@ -182,7 +195,7 @@ const SliderAdd = () => {
         <AddPage
             title={t("restaurantSlider")}
             apiUrl="/api/restaurant/slider" 
-            queryKey="sliders" 
+            queryKey="slider" 
             fields={sliderFields}
             initialData={initialData} 
             transformData={transformData}

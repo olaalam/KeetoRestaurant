@@ -93,6 +93,9 @@ export default function Slider() {
                     case "discount":
                         return item.discountNameAr || item.discountName || "-";
 
+                    case "promocode":
+                        return item.promocodeCode || item.promocodeName || "-";
+
                     default:
                         return "-";
                 }
