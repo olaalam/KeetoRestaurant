@@ -121,6 +121,27 @@ import Notifications from "./Pages/Notifications/Notifications";
 import Taxes from "./Pages/Taxes/Taxes";
 import TaxesAdd from "./Pages/Taxes/TaxesAdd";
 import AppDownloads from "./Pages/AppDownloads/AppDownloads";
+import PosAdminModules from "./Pages/PosAdmin/Modules";
+import CashierMen from "./Pages/PosAdmin/CashierMen/CashierMen";
+import CashierMenAdd from "./Pages/PosAdmin/CashierMen/CashierMenAdd";
+import Shifts from "./Pages/PosAdmin/Shifts/Shifts";
+import ShiftsAdd from "./Pages/PosAdmin/Shifts/ShiftsAdd";
+import Platforms from "./Pages/PosAdmin/Platforms/Platforms";
+import PlatformsAdd from "./Pages/PosAdmin/Platforms/PlatformsAdd";
+import Halls from "./Pages/PosAdmin/Halls/Halls";
+import HallsAdd from "./Pages/PosAdmin/Halls/HallsAdd";
+import HallTables from "./Pages/PosAdmin/HallTables/HallTables";
+import HallTablesAdd from "./Pages/PosAdmin/HallTables/HallTablesAdd";
+import Captains from "./Pages/PosAdmin/Captains/Captains";
+import CaptainsAdd from "./Pages/PosAdmin/Captains/CaptainsAdd";
+import Printers from "./Pages/PosAdmin/Printers/Printers";
+import PrintersAdd from "./Pages/PosAdmin/Printers/PrintersAdd";
+import NoteGroups from "./Pages/PosAdmin/NoteGroups/NoteGroups";
+import NoteGroupsAdd from "./Pages/PosAdmin/NoteGroups/NoteGroupsAdd";
+import NoteItems from "./Pages/PosAdmin/NoteItems/NoteItems";
+import NoteItemsAdd from "./Pages/PosAdmin/NoteItems/NoteItemsAdd";
+import FoodOffers from "./Pages/PosAdmin/FoodOffers/FoodOffers";
+import FoodOffersAdd from "./Pages/PosAdmin/FoodOffers/FoodOffersAdd";
 const router = createBrowserRouter([
   {
     path: "/login",
@@ -577,6 +598,130 @@ const router = createBrowserRouter([
       {
         path: "financialAccounts/edit/:id",
         element: <FinancialAccountAdd />,
+      },
+      {
+        path: "cashier-men",
+        element: <CashierMen />,
+      },
+      {
+        path: "cashier-men/add",
+        element: <CashierMenAdd />,
+      },
+      {
+        path: "cashier-men/edit/:id",
+        element: <CashierMenAdd />,
+      },
+      {
+        path: "shifts",
+        element: <Shifts />,
+      },
+      {
+        path: "shifts/add",
+        element: <ShiftsAdd />,
+      },
+      {
+        path: "shifts/edit/:id",
+        element: <ShiftsAdd />,
+      },
+      {
+        path: "modules",
+        element: <PosAdminModules />,
+      },
+      {
+        path: "platforms",
+        element: <Platforms />,
+      },
+      {
+        path: "platforms/add",
+        element: <PlatformsAdd />,
+      },
+      {
+        path: "platforms/edit/:id",
+        element: <PlatformsAdd />,
+      },
+      {
+        path: "halls",
+        element: <Halls />,
+      },
+      {
+        path: "halls/add",
+        element: <HallsAdd />,
+      },
+      {
+        path: "halls/edit/:id",
+        element: <HallsAdd />,
+      },
+      {
+        path: "hall-tables",
+        element: <HallTables />,
+      },
+      {
+        path: "hall-tables/add",
+        element: <HallTablesAdd />,
+      },
+      {
+        path: "hall-tables/edit/:id",
+        element: <HallTablesAdd />,
+      },
+      {
+        path: "captains",
+        element: <Captains />,
+      },
+      {
+        path: "captains/add",
+        element: <CaptainsAdd />,
+      },
+      {
+        path: "captains/edit/:id",
+        element: <CaptainsAdd />,
+      },
+      {
+        path: "printers",
+        element: <Printers />,
+      },
+      {
+        path: "printers/add",
+        element: <PrintersAdd />,
+      },
+      {
+        path: "printers/edit/:id",
+        element: <PrintersAdd />,
+      },
+      {
+        path: "note-groups",
+        element: <NoteGroups />,
+      },
+      {
+        path: "note-groups/add",
+        element: <NoteGroupsAdd />,
+      },
+      {
+        path: "note-groups/edit/:id",
+        element: <NoteGroupsAdd />,
+      },
+      {
+        path: "note-items",
+        element: <NoteItems />,
+      },
+      {
+        path: "note-items/add",
+        element: <NoteItemsAdd />,
+      },
+      {
+        path: "note-items/edit/:id",
+        element: <NoteItemsAdd />,
+      },
+      {
+        path: "food-offers",
+        element: <FoodOffers />,
+      },
+      {
+        path: "food-offers/add",
+        element: <FoodOffersAdd />,
+      },
+      {
+        path: "food-offers/edit/:id",
+        element: <FoodOffersAdd />,
       },
       {
         path: "points",

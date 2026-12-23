@@ -139,6 +139,79 @@ export const getModules = (t, orderCounts = {}) => {
 
       ],
     },
+    {
+      name: t("posAdmin"),
+      key: "posAdmin",
+      permissionKey: "restaurantsetting",
+      items: [
+        {
+          title: t("cashierMen"),
+          url: "/cashier-men",
+          icon: UserCog,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("shifts"),
+          url: "/shifts",
+          icon: Clock,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("deliveryModule"),
+          url: "/modules",
+          icon: Settings2,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("platforms"),
+          url: "/platforms",
+          icon: Library,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("halls"),
+          url: "/halls",
+          icon: Utensils,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("hallTables"),
+          url: "/hall-tables",
+          icon: Library,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("captains"),
+          url: "/captains",
+          icon: UserCog,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("printers"),
+          url: "/printers",
+          icon: Settings2,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("noteGroups"),
+          url: "/note-groups",
+          icon: Library,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("noteItems"),
+          url: "/note-items",
+          icon: Library,
+          permissionKey: "restaurantsetting",
+        },
+        {
+          title: t("foodOffers"),
+          url: "/food-offers",
+          icon: ShoppingBag,
+          permissionKey: "restaurantsetting",
+        },
+      ],
+    },
 
     {
       name: t("Financial Management"),

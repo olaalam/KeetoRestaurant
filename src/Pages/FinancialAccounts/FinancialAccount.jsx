@@ -1,13 +1,39 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/api/axios';
 import GenericDataTable from '@/components/GenericDataTable';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "@/hooks/useTranslation";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function FinancialAccount() {
     const navigate = useNavigate();
     const { t } = useTranslation();
+    const queryClient = useQueryClient();
+
+    const statusMutation = useMutation({
+        mutationFn: ({ id, isActive }) =>
+            api.put(`/api/restaurant/FinancialAccount/status/${id}`, { isActive }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["financialAccounts"] });
+            toast.success(t("statusUpdated") || "Status updated");
+        },
+        onError: () => toast.error(t("statusUpdateFailed") || "Unable to update status"),
+    });
+
+    const adjustMutation = useMutation({
+        mutationFn: ({ id, countedBalance, reason }) =>
+            api.post(`/api/restaurant/FinancialAccount/${id}/adjust`, {
+                countedBalance,
+                reason,
+            }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["financialAccounts"] });
+            toast.success(t("balanceAdjusted") || "Balance adjusted");
+        },
+        onError: () => toast.error(t("balanceAdjustFailed") || "Unable to adjust balance"),
+    });
 
     // جلب بيانات الحسابات المالية وتشكيلها لتتوافق مع مصفوفة الجدول
     const { data: financialAccounts = [], isLoading } = useQuery({
@@ -73,6 +99,59 @@ export default function FinancialAccount() {
                     {row.original.isActive ? t('active') : t('inactive')}
                 </span>
             )
+        },
+        {
+            accessorKey: "toggleStatus",
+            header: t("status"),
+            cell: ({ row }) => (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={statusMutation.isPending}
+                    onClick={() =>
+                        statusMutation.mutate({
+                            id: row.original.id,
+                            isActive: !row.original.isActive,
+                        })
+                    }
+                >
+                    {row.original.isActive ? t("inactive") : t("active")}
+                </Button>
+            ),
+        },
+        {
+            accessorKey: "adjustBalance",
+            header: t("adjustBalance") || "Adjust Balance",
+            cell: ({ row }) => (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={adjustMutation.isPending}
+                    onClick={() => {
+                        const countedBalance = window.prompt(
+                            t("countedBalance") || "Counted balance",
+                        );
+                        if (countedBalance === null) return;
+                        const reason = window.prompt(
+                            t("adjustReason") || "Reason",
+                        );
+                        if (reason === null) return;
+                        if (!Number.isFinite(Number(countedBalance))) {
+                            toast.error(t("invalidBalance") || "Invalid balance");
+                            return;
+                        }
+                        adjustMutation.mutate({
+                            id: row.original.id,
+                            countedBalance,
+                            reason,
+                        });
+                    }}
+                >
+                    {t("adjust") || "Adjust"}
+                </Button>
+            ),
         },
     ];
 

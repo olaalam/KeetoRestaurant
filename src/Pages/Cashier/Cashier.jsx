@@ -1,13 +1,40 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/api/axios';
 import GenericDataTable from '@/components/GenericDataTable';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "@/hooks/useTranslation";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function Cashiers() {
     const navigate = useNavigate();
     const { t } = useTranslation();
+    const queryClient = useQueryClient();
+
+    const cashStatusMutation = useMutation({
+        mutationFn: ({ id, enabled }) =>
+            api.put(`/api/restaurant/cashiers/${id}/cash-status`, { enabled }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["cashiers"] });
+            toast.success(t("cashStatusUpdated") || "Cash status updated");
+        },
+        onError: () =>
+            toast.error(t("cashStatusUpdateFailed") || "Unable to update cash status"),
+    });
+
+    const cashAccountMutation = useMutation({
+        mutationFn: (id) =>
+            api.post(`/api/restaurant/cashiers/${id}/cash-account`, {
+                openingBalance: "0",
+            }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["cashiers"] });
+            toast.success(t("cashAccountCreated") || "Cash account created");
+        },
+        onError: () =>
+            toast.error(t("cashAccountCreateFailed") || "Unable to create cash account"),
+    });
 
     // جلب بيانات الكاشير وتشكيلها لتتوافق مع الجدول
     const { data: cashiers = [], isLoading } = useQuery({
@@ -69,6 +96,43 @@ export default function Cashiers() {
                     {t(row.original.status)}
                 </span>
             )
+        },
+        {
+            accessorKey: "cashStatus",
+            header: t("cashStatus") || "Cash Status",
+            cell: ({ row }) => (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={cashStatusMutation.isPending}
+                    onClick={() =>
+                        cashStatusMutation.mutate({
+                            id: row.original.id,
+                            enabled: !row.original.cashier_active,
+                        })
+                    }
+                >
+                    {row.original.cashier_active
+                        ? t("disableCash") || "Disable Cash"
+                        : t("enableCash") || "Enable Cash"}
+                </Button>
+            ),
+        },
+        {
+            accessorKey: "cashAccount",
+            header: t("cashAccount") || "Cash Account",
+            cell: ({ row }) => (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={cashAccountMutation.isPending}
+                    onClick={() => cashAccountMutation.mutate(row.original.id)}
+                >
+                    {t("createCashAccount") || "Create Account"}
+                </Button>
+            ),
         },
     ];
 

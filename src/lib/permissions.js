@@ -82,6 +82,17 @@ const URL_PERMISSION_KEYS = {
   "/setting": "restaurantsetting",
   "/delivery-man": "delivery_man",
   "/permissions": "role_restaurant",
+  "/cashier-men": "restaurantsetting",
+  "/shifts": "restaurantsetting",
+  "/modules": "restaurantsetting",
+  "/platforms": "restaurantsetting",
+  "/halls": "restaurantsetting",
+  "/hall-tables": "restaurantsetting",
+  "/captains": "restaurantsetting",
+  "/printers": "restaurantsetting",
+  "/note-groups": "restaurantsetting",
+  "/note-items": "restaurantsetting",
+  "/food-offers": "restaurantsetting",
 };
 
 export const getPermissionKey = (item) =>
@@ -130,7 +141,7 @@ export const hasExplicitPermission = (user, module, action) => {
 };
 
 export const canViewModule = (user, module) =>
-  hasPermission(user, module.key, "View") ||
+  hasPermission(user, module.permissionKey || module.key, "View") ||
   module.items?.some((item) =>
     getPermissionKey(item)
       ? hasPermission(user, getPermissionKey(item), "View")
