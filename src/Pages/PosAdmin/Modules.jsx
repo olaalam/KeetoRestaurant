@@ -67,7 +67,7 @@ export default function Modules() {
     queryKey: ["pos-admin-modules", branchId],
     queryFn: async () => {
       const response = await api.get("/api/restaurant/modules", {
-        params: { branchId },
+        params: { id: branchId },
       });
       return response.data;
     },
@@ -77,7 +77,7 @@ export default function Modules() {
   const toggleMutation = useMutation({
     mutationFn: (status) =>
       api.put("/api/restaurant/modules/delivery", {
-        branchId,
+        id: branchId,
         status,
       }),
     onSuccess: () => {
