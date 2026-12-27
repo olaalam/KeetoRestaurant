@@ -5,10 +5,10 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { useGet } from "@/hooks/useGet";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const API_URL = "/api/restaurant/shifts";
-const BRANCHES_URL = "/api/restaurant/branches";
-const ROUTE = "/shifts";
-const QUERY_KEY = "shifts";
+const API_URL = "/api/restaurant/cashier-men";
+const BRANCHES_URL = "/api/restaurant/branches"; // assumed endpoint
+const ROUTE = "/cashier-men";
+const QUERY_KEY = "cashierMen";
 
 // The API wraps everything as { success, data: { message, data } }
 const unwrap = (res) => res?.data?.data ?? res?.data ?? res;
@@ -19,10 +19,7 @@ const toArray = (res) => {
   return Object.values(body ?? {}).find(Array.isArray) ?? [];
 };
 
-// Read either shape; always save "active" / "inactive"
-const isActive = (s) => s === true || s === "active";
-
-export default function ListAdd() {
+export default function CashierMenAdd() {
   const { id } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -45,15 +42,21 @@ export default function ListAdd() {
     return {
       id: record.id ?? id,
       name: record.name ?? "",
-      startTime: record.startTime?.slice(0, 5) ?? "",
-      endTime: record.endTime?.slice(0, 5) ?? "",
+      userName: record.userName ?? "",
+      phone: record.phone ?? "",
+      email: record.email ?? "",
+      password: "",
       branchId: branchId != null ? String(branchId) : "",
-      status: isActive(record.status),
+      status: record.status === "active" || record.status === true,
     };
   }, [isEdit, record, id]);
 
   const fields = [
     { name: "name", label: t("name"), required: true },
+    { name: "userName", label: t("userName"), required: true },
+    { name: "phone", label: t("phone"), type: "tel", required: true },
+    { name: "email", label: t("email"), type: "email" },
+    { name: "password", label: t("password"), type: "password", required: !isEdit },
     {
       name: "branchId",
       label: t("branch"),
@@ -61,17 +64,18 @@ export default function ListAdd() {
       required: true,
       options: toArray(branches).map((b) => ({ value: b.id, label: String(b.name) })),
     },
-    { name: "startTime", label: t("startTime"), type: "time", required: true },
-    { name: "endTime", label: t("endTime"), type: "time", required: true },
-    { name: "status", label: t("status"), type: "switch" },
+    { name: "status", label: t("active"), type: "switch" },
   ];
 
-  const transformPayload = ({ name, branchId, startTime, endTime, status }) => ({
+  // Send only the fields the form owns
+  const transformPayload = ({ name, userName, phone, email, password, branchId, status }) => ({
     name: name.trim(),
+    userName: userName.trim(),
+    phone: phone.trim(),
     branchId,
-    startTime,
-    endTime,
-    status: status ? "active" : "inactive",
+    status: Boolean(status),
+    ...(email && { email: email.trim() }),
+    ...(password && { password }),
   });
 
   if (isEdit && !initialData) {
@@ -90,7 +94,7 @@ export default function ListAdd() {
     <div className="p-4 sm:p-6">
       <AddPage
         key={id ?? "new"}
-        title={t("shift")}
+        title={t("cashierMan")}
         apiUrl={API_URL}
         queryKey={QUERY_KEY}
         method={isEdit ? "PUT" : "POST"}
