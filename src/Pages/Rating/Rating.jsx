@@ -7,18 +7,42 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useNavigate } from "react-router-dom";
 export default function Rating() {
   const { t } = useTranslation();
-const navigate = useNavigate();
-  // 1. بيانات التقييمات العامة (General Ratings)
-  const { data: statsData, isLoading: isStatsLoading } = useGet("rating-stats", "/api/restaurant/ratings/stats");
-  const { data: ratingsData, isLoading: isTableLoading } = useGet("ratings", "/api/restaurant/ratings");
+  const navigate = useNavigate();
 
-  // 2. بيانات تقييمات العملاء (Customer Ratings) - الـ API الجديد
-  const { data: customerRatingsData, isLoading: isCustomerTableLoading } = useGet("customer-ratings", "/api/restaurant/ratings/customer-ratings");
-
-  // --- دوال وحالات التاب الأول (التقييمات العامة) ---
   const [startDateGeneral, setStartDateGeneral] = useState("");
   const [endDateGeneral, setEndDateGeneral] = useState("");
+  const [startDateCustomer, setStartDateCustomer] = useState("");
+  const [endDateCustomer, setEndDateCustomer] = useState("");
 
+  // 1. بيانات التقييمات العامة (General Ratings)
+  const { data: statsData } = useGet(
+    "rating-stats",
+    "/api/restaurant/ratings/stats",
+    {
+      startDate: startDateGeneral || undefined,
+      endDate: endDateGeneral || undefined,
+    }
+  );
+  const { data: ratingsData, isLoading: isTableLoading } = useGet(
+    "ratings",
+    "/api/restaurant/ratings",
+    {
+      startDate: startDateGeneral || undefined,
+      endDate: endDateGeneral || undefined,
+    }
+  );
+
+  // 2. بيانات تقييمات العملاء (Customer Ratings) - الـ API الجديد
+  const { data: customerRatingsData, isLoading: isCustomerTableLoading } = useGet(
+    "customer-ratings",
+    "/api/restaurant/ratings/customer-ratings",
+    {
+      startDate: startDateCustomer || undefined,
+      endDate: endDateCustomer || undefined,
+    }
+  );
+
+  // --- دوال وحالات التاب الأول (التقييمات العامة) ---
   const stats = statsData?.data?.data || {};
   const ratings = ratingsData?.data?.data || [];
 
@@ -87,9 +111,6 @@ const navigate = useNavigate();
   ];
 
   // --- دوال وحالات التاب الثاني (الطلبات وتقييماتها) ---
-  const [startDateCustomer, setStartDateCustomer] = useState("");
-  const [endDateCustomer, setEndDateCustomer] = useState("");
-
   const customerRatingsResponse = customerRatingsData?.data?.data || customerRatingsData?.data || {};
   const customerRatingsList = customerRatingsResponse?.customers || [];
   const customerSummary = customerRatingsResponse?.summary || {};
