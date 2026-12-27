@@ -127,8 +127,8 @@ import Shifts from "./Pages/PosAdmin/Shifts/list";
 import ShiftsAdd from "./Pages/PosAdmin/Shifts/listAdd";
 import Platforms from "./Pages/PosAdmin/Platforms/list";
 import PlatformsAdd from "./Pages/PosAdmin/Platforms/listAdd";
-import Halls from "./Pages/PosAdmin/Halls/list";
-import HallsAdd from "./Pages/PosAdmin/Halls/listAdd";
+import Halls from "./Pages/PosAdmin/Halls/Halls";
+import HallsAdd from "./Pages/PosAdmin/Halls/HallsAdd";
 import HallTables from "./Pages/PosAdmin/HallTables/list";
 import HallTablesAdd from "./Pages/PosAdmin/HallTables/listAdd";
 import Captains from "./Pages/PosAdmin/Captains/list";
@@ -141,6 +141,9 @@ import NoteItems from "./Pages/PosAdmin/NoteItems/list";
 import NoteItemsAdd from "./Pages/PosAdmin/NoteItems/listAdd";
 import FoodOffers from "./Pages/PosAdmin/FoodOffers/list";
 import FoodOffersAdd from "./Pages/PosAdmin/FoodOffers/listAdd";
+import Modules from "./Pages/PosAdmin/Modules/modules";
+
+
 const router = createBrowserRouter([
   {
     path: "/login",
@@ -922,6 +925,24 @@ const router = createBrowserRouter([
         path: "taxes/edit/:id",
         element: <TaxesAdd />
       },
+      {
+        path: "modules",
+        element: <Modules />,
+      },
+      {
+        path:"halls",
+        element:<Halls />
+      },
+            {
+        path:"halls/edit/:id",
+        element:<HallsAdd />
+      },
+            {
+        path:"halls/add",
+        element:<HallsAdd />
+      },
+
+
 
 
 
