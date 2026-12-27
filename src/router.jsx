@@ -141,7 +141,7 @@ import NoteItems from "./Pages/PosAdmin/NoteItems/NoteItems";
 import NoteItemsAdd from "./Pages/PosAdmin/NoteItems/NoteItemsAdd";
 import FoodOffers from "./Pages/PosAdmin/FoodOffers/FoodOffers";
 import FoodOffersAdd from "./Pages/PosAdmin/FoodOffers/FoodOffersAdd";
-import Modules from "./Pages/PosAdmin/Modules/modules";
+import Modules from "./Pages/PosAdmin/Modules/Modules";
 
 
 const router = createBrowserRouter([
