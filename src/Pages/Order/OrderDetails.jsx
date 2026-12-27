@@ -23,6 +23,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { useTranslation } from "@/hooks/useTranslation";
 import { toast } from "sonner";
 import ReasonDialog from "./ReasonDialog";
+import OrderEditDialog from "./OrderEditDialog";
 
 const statusConfig = {
   pending: {
@@ -144,6 +146,7 @@ export default function OrderDetails() {
 
   const [isDurationDialogOpen, setIsDurationDialogOpen] = useState(false);
   const [preparationDuration, setPreparationDuration] = useState("");
+  const [isEditOrderOpen, setIsEditOrderOpen] = useState(false);
 
   // States for Transfer Branch feature
   const [isTransferBranchOpen, setIsTransferBranchOpen] = useState(false);
@@ -444,6 +447,8 @@ const updateStatusMutation = useMutation({
 
   const deliveryPerson = order.deliveryMan || order.driver;
   const displayAddress = order.shippingAddress || order.address;
+  const normalizedStatus = String(order.status || "").toLowerCase();
+  const canEditOrder = ["pending", "accepted"].includes(normalizedStatus);
 
   return (
     <div className="w-full mx-auto py-8 px-4 sm:px-6 space-y-6">
@@ -779,10 +784,23 @@ const updateStatusMutation = useMutation({
           {/* Order Items Table */}
           <Card className="rounded-2xl border shadow-sm overflow-hidden bg-white">
             <CardHeader className="border-b bg-gray-50/50 px-6 py-4">
-              <CardTitle className="text-md font-bold text-gray-800 flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-primary" />
-                {t("orderItems") || "مكونات الطلب"}
-              </CardTitle>
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle className="text-md font-bold text-gray-800 flex items-center gap-2">
+                  <ShoppingBag className="w-5 h-5 text-primary" />
+                  {t("orderItems") || "مكونات الطلب"}
+                </CardTitle>
+                {canEditOrder && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsEditOrderOpen(true)}
+                  >
+                    <Pencil className="mr-2 h-4 w-4" />
+                    {t("edit") || "Edit"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
@@ -1735,6 +1753,16 @@ const updateStatusMutation = useMutation({
           </div>
         </DialogContent>
       </Dialog>
+
+      <OrderEditDialog
+        order={order}
+        open={isEditOrderOpen}
+        onOpenChange={setIsEditOrderOpen}
+        onSaved={() => {
+          queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+          queryClient.invalidateQueries({ queryKey: ["orders"] });
+        }}
+      />
 
       {/* Invoice Modal */}
       <Dialog
