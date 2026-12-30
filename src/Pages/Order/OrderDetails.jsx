@@ -41,6 +41,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { toast } from "sonner";
 import ReasonDialog from "./ReasonDialog";
 import OrderEditDialog from "./OrderEditDialog";
+import useAuthStore from "@/store/useAuthStore";
+import { hasPermission } from "@/lib/permissions";
 
 const statusConfig = {
   pending: {
@@ -131,6 +133,7 @@ export default function OrderDetails() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
 
   const [dialogConfig, setDialogConfig] = useState({ open: false, type: null });
   const [confirmDialog, setConfirmDialog] = useState({ open: false, type: null });
@@ -448,7 +451,8 @@ const updateStatusMutation = useMutation({
   const deliveryPerson = order.deliveryMan || order.driver;
   const displayAddress = order.shippingAddress || order.address;
   const normalizedStatus = String(order.status || "").toLowerCase();
-  const canEditOrder = ["pending", "accepted"].includes(normalizedStatus);
+  const canEditOrder =
+    ["pending", "accepted"].includes(normalizedStatus) && hasPermission(user, "order", "Edit");
 
   return (
     <div className="w-full mx-auto py-8 px-4 sm:px-6 space-y-6">
@@ -796,8 +800,8 @@ const updateStatusMutation = useMutation({
                     size="sm"
                     onClick={() => setIsEditOrderOpen(true)}
                   >
-                    <Pencil className="mr-2 h-4 w-4" />
-                    {t("edit") || "Edit"}
+                    <Pencil className="me-2 h-4 w-4" />
+                    {t("edit")}
                   </Button>
                 )}
               </div>
@@ -1754,15 +1758,17 @@ const updateStatusMutation = useMutation({
         </DialogContent>
       </Dialog>
 
-      <OrderEditDialog
-        order={order}
-        open={isEditOrderOpen}
-        onOpenChange={setIsEditOrderOpen}
-        onSaved={() => {
-          queryClient.invalidateQueries({ queryKey: ["order", orderId] });
-          queryClient.invalidateQueries({ queryKey: ["orders"] });
-        }}
-      />
+      {canEditOrder && (
+        <OrderEditDialog
+          order={order}
+          open={isEditOrderOpen}
+          onOpenChange={setIsEditOrderOpen}
+          onSaved={() => {
+            queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+            queryClient.invalidateQueries({ queryKey: ["orders"] });
+          }}
+        />
+      )}
 
       {/* Invoice Modal */}
       <Dialog

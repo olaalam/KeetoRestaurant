@@ -209,7 +209,7 @@ const handleExportExcel = async () => {
       setIsExporting(true);
       await exportOrdersToExcel({
         orders,
-        columns: tableColumns,
+        columns: exportColumns,
         summary,
         t,
         rtl: language === "ar",
@@ -531,7 +531,22 @@ const handleExportExcel = async () => {
       ),
     },
   ];
-  const tableColumns = [
+  // The table shows only the important columns; the Excel export keeps everything
+  const visibleColumns = [
+    "dailyOrderNumber",
+    "customerName",
+    "orderType",
+    "totalAmount",
+    "paymentMethod",
+    "status",
+    "createdAt",
+    "actions",
+    "branchZone",
+  ];
+  const tableColumns = columns.filter((column) =>
+    visibleColumns.includes(column.accessorKey || column.id),
+  );
+  const exportColumns = [
     ...columns,
     ...createMissingOrderColumns(orders, columns, t),
   ];

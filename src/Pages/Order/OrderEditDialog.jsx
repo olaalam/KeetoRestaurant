@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Minus, Plus, RotateCcw, Search, Trash2 } from "l
 import api from "@/api/axios";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useTranslation } from "@/hooks/useTranslation";
 import { toast } from "sonner";
 
 const findArray = (value) => {
@@ -19,9 +20,10 @@ const findArray = (value) => {
 const unwrap = (value) => value?.data?.data?.data || value?.data?.data || value?.data || value;
 const getItemId = (item) => item?.orderItemId || item?.id;
 const getFoodId = (item) => item?.foodId || item?.food?.id;
-const getItemName = (item) => item?.foodName || item?.food?.name || item?.name || "Item";
+const getItemName = (item) => item?.foodName || item?.food?.name || item?.name || "";
+const getItemNameAr = (item) => item?.foodNameAr || item?.food?.nameAr || item?.nameAr || "";
 
-const getErrorMessage = (error) => {
+const getErrorMessage = (error, fallback) => {
   const body = error?.response?.data;
   const reason = body?.error?.details?.reason || body?.details?.reason;
   const items = body?.error?.details?.items || body?.details?.items;
@@ -29,20 +31,21 @@ const getErrorMessage = (error) => {
   if (Array.isArray(items) && items.length) {
     return `${reason || "INVALID_ITEMS"}: ${items.map((i) => i.message).filter(Boolean).join("; ")}`;
   }
-  return body?.error?.message || body?.message || reason || "Unable to edit this order";
+  return body?.error?.message || body?.message || reason || fallback;
 };
 
 const DISCOUNT_OPTIONS = [
-  { value: "keep", label: "Keep current" },
-  { value: "none", label: "Remove" },
-  { value: "percentage", label: "Percentage" },
-  { value: "fixed", label: "Fixed amount" },
+  { value: "keep", labelKey: "orderEdit_keepCurrent" },
+  { value: "none", labelKey: "orderEdit_removeDiscount" },
+  { value: "percentage", labelKey: "orderEdit_percentage" },
+  { value: "fixed", labelKey: "orderEdit_fixedAmount" },
 ];
 
 const FIELD =
   "w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) {
+  const { t, isRTL } = useTranslation();
   const [draftItems, setDraftItems] = useState([]);
   const [note, setNote] = useState("");
   const [discountMode, setDiscountMode] = useState("keep");
@@ -74,6 +77,7 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
         orderItemId: getItemId(item),
         foodId: getFoodId(item),
         name: getItemName(item),
+        nameAr: getItemNameAr(item),
         quantity: Number(item.quantity || item.qty || 1),
         removed: false,
       })),
@@ -116,7 +120,7 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
       const response = await api.post(`/api/restaurant/order/${order.id}/edit/preview`, buildBody());
       setPreview(unwrap(response.data));
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("orderEdit_error")));
     } finally {
       setIsPreviewing(false);
     }
@@ -124,7 +128,7 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
 
   const saveEdit = async () => {
     if (preview?.after?.totalAmount == null) {
-      toast.error("Preview the order before saving");
+      toast.error(t("orderEdit_previewFirst"));
       return;
     }
     setIsSaving(true);
@@ -133,11 +137,11 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
         ...buildBody(),
         expectedTotal: Number(preview.after.totalAmount),
       });
-      toast.success("Order updated successfully");
+      toast.success(t("orderEdit_success"));
       onOpenChange(false);
       onSaved?.();
     } catch (error) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error, t("orderEdit_error")));
     } finally {
       setIsSaving(false);
     }
@@ -158,7 +162,8 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
       {
         key: `new-${food.id}-${Date.now()}`,
         foodId: food.id,
-        name: food.name || food.nameAr || "Food",
+        name: food.name || "",
+        nameAr: food.nameAr || "",
         quantity: 1,
         removed: false,
       },
@@ -166,20 +171,24 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
     setSearch("");
   };
 
+  // Show the name in the current language, falling back to the other one
+  const displayName = (entry) =>
+    (isRTL ? entry.nameAr || entry.name : entry.name || entry.nameAr) || t("orderEdit_item");
+
   const activeCount = draftItems.filter((i) => !i.removed).length;
   const busy = isPreviewing || isSaving;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-5xl">
-        <DialogHeader className="border-b px-6 py-4 text-start">
+      <DialogContent dir={isRTL ? "rtl" : "ltr"} className="flex max-h-[92vh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-5xl">
+        <DialogHeader className="border-b py-4 pl-6 pr-14 text-start">
           <DialogTitle className="flex items-center gap-3 text-xl font-bold">
-            Edit order
+            {t("orderEdit_title")}
             <span className="rounded-md bg-primary/15 px-2 py-1 text-sm font-semibold">
               #{order?.orderNumber || order?.id}
             </span>
           </DialogTitle>
-          <DialogDescription>Change the items, preview the new total, then save.</DialogDescription>
+          <DialogDescription>{t("orderEdit_description")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1fr_360px] lg:overflow-hidden">
@@ -190,8 +199,8 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={foodsLoading ? "Loading foods..." : "Search food to add"}
-                aria-label="Search food to add"
+                placeholder={t(foodsLoading ? "orderEdit_loadingFoods" : "orderEdit_searchFood")}
+                aria-label={t("orderEdit_searchFood")}
                 className={`${FIELD} h-11 ps-9`}
               />
               {search.trim() && (
@@ -203,35 +212,35 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
                         onClick={() => addFood(food)}
                         className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-start text-sm hover:bg-primary/10 focus-visible:bg-primary/10"
                       >
-                        <span className="truncate">{food.name || food.nameAr}</span>
+                        <span className="truncate">{displayName(food)}</span>
                         <Plus className="h-4 w-4 shrink-0" />
                       </button>
                     </li>
                   ))}
-                  {!matches.length && <li className="px-3 py-2 text-sm text-slate-500">No food found</li>}
+                  {!matches.length && <li className="px-3 py-2 text-sm text-slate-500">{t("orderEdit_noFood")}</li>}
                 </ul>
               )}
             </div>
 
-            <h3 className="text-sm font-semibold text-slate-500">Items ({activeCount})</h3>
+            <h3 className="text-sm font-semibold text-slate-500">{t("orderEdit_items")} ({activeCount})</h3>
 
             <ul className="divide-y rounded-xl border">
               {draftItems.map((item) => (
                 <li key={item.key} className={`flex items-center gap-3 p-3 ${item.removed ? "bg-red-50" : ""}`}>
                   <div className="min-w-0 flex-1">
                     <p className={`truncate font-medium ${item.removed ? "text-slate-400 line-through" : ""}`}>
-                      {item.name}
+                      {displayName(item)}
                     </p>
                     {!item.orderItemId && (
                       <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-700">
-                        New
+                        {t("orderEdit_new")}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center rounded-full border">
                     <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full"
-                      aria-label="Decrease quantity"
+                      aria-label={t("orderEdit_decrease")}
                       disabled={item.removed || item.quantity <= 1}
                       onClick={() => patchItem(item.key, { quantity: item.quantity - 1 })}>
                       <Minus className="h-4 w-4" />
@@ -239,14 +248,14 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
                     <input
                       type="number"
                       min="1"
-                      aria-label={`Quantity of ${item.name}`}
+                      aria-label={`${t("orderEdit_quantityOf")} ${displayName(item)}`}
                       value={item.quantity}
                       disabled={item.removed}
                       onChange={(e) => patchItem(item.key, { quantity: Math.max(1, Number(e.target.value) || 1) })}
                       className="w-10 bg-transparent text-center text-sm font-bold outline-none [appearance:textfield]"
                     />
                     <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full"
-                      aria-label="Increase quantity"
+                      aria-label={t("orderEdit_increase")}
                       disabled={item.removed}
                       onClick={() => patchItem(item.key, { quantity: item.quantity + 1 })}>
                       <Plus className="h-4 w-4" />
@@ -255,13 +264,13 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
 
                   <Button type="button" variant="ghost" size="icon"
                     className={item.removed ? "text-slate-700" : "text-red-500 hover:bg-red-50 hover:text-red-600"}
-                    aria-label={item.removed ? "Restore item" : "Remove item"}
+                    aria-label={t(item.removed ? "orderEdit_restoreItem" : "orderEdit_removeItem")}
                     onClick={() => patchItem(item.key, { removed: !item.removed })}>
                     {item.removed ? <RotateCcw className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
                   </Button>
                 </li>
               ))}
-              {!draftItems.length && <li className="p-6 text-center text-sm text-slate-500">No items</li>}
+              {!draftItems.length && <li className="p-6 text-center text-sm text-slate-500">{t("orderEdit_noItems")}</li>}
             </ul>
           </div>
 
@@ -269,36 +278,36 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
           <aside className="flex min-h-0 flex-col border-t bg-slate-50 lg:border-s lg:border-t-0">
             <div className="space-y-5 p-6 lg:flex-1 lg:overflow-y-auto">
               <div className="space-y-2">
-                <p className="text-sm font-semibold">Discount</p>
+                <p className="text-sm font-semibold">{t("orderEdit_discount")}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {DISCOUNT_OPTIONS.map((option) => (
                     <Button key={option.value} type="button" size="sm"
                       variant={discountMode === option.value ? "default" : "outline"}
                       aria-pressed={discountMode === option.value}
                       onClick={() => change(setDiscountMode)(option.value)}>
-                      {option.label}
+                      {t(option.labelKey)}
                     </Button>
                   ))}
                 </div>
                 {(discountMode === "percentage" || discountMode === "fixed") && (
                   <input type="number" min="0" step="0.01" value={discountValue}
                     onChange={(e) => change(setDiscountValue)(e.target.value)}
-                    placeholder={discountMode === "percentage" ? "Percentage (0-100)" : "Fixed amount"}
-                    aria-label="Discount value"
+                    placeholder={t(discountMode === "percentage" ? "orderEdit_percentageHint" : "orderEdit_fixedAmount")}
+                    aria-label={t("orderEdit_discountValue")}
                     className={`${FIELD} h-10`} />
                 )}
                 <label className="flex items-center gap-2 pt-1 text-sm">
                   <input type="checkbox" checked={removeCoupon}
                     onChange={(e) => change(setRemoveCoupon)(e.target.checked)}
                     className="h-4 w-4 accent-primary" />
-                  Remove coupon
+                  {t("orderEdit_removeCoupon")}
                 </label>
               </div>
 
               <label className="block space-y-2">
-                <span className="text-sm font-semibold">Order note</span>
+                <span className="text-sm font-semibold">{t("orderEdit_note")}</span>
                 <textarea value={note} onChange={(e) => change(setNote)(e.target.value)}
-                  placeholder="Add instructions for this order..."
+                  placeholder={t("orderEdit_notePlaceholder")}
                   className={`${FIELD} min-h-20 py-2`} />
               </label>
             </div>
@@ -307,33 +316,35 @@ export default function OrderEditDialog({ order, open, onOpenChange, onSaved }) 
               {preview ? (
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between text-slate-500">
-                    <dt>Current total</dt>
+                    <dt>{t("orderEdit_currentTotal")}</dt>
                     <dd>{preview.before?.totalAmount ?? "-"}</dd>
                   </div>
                   <div className="flex items-baseline justify-between">
-                    <dt className="font-semibold">New total</dt>
+                    <dt className="font-semibold">{t("orderEdit_newTotal")}</dt>
                     <dd className="text-2xl font-bold">{preview.after?.totalAmount ?? "-"}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-emerald-800">
                     <dt className="flex items-center gap-1.5 capitalize">
                       <CheckCircle2 className="h-4 w-4" />
-                      {preview.payment?.action?.replace(/_/g, " ").toLowerCase() || "Payment"}
+                      {isRTL
+                        ? t("orderEdit_paymentDifference")
+                        : preview.payment?.action?.replace(/_/g, " ").toLowerCase() || t("orderEdit_payment")}
                     </dt>
                     <dd className="font-semibold">{preview.payment?.difference ?? 0}</dd>
                   </div>
                 </dl>
               ) : (
-                <p className="text-sm text-slate-500">Preview to see the new total.</p>
+                <p className="text-sm text-slate-500">{t("orderEdit_previewHint")}</p>
               )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button type="button" variant="outline" onClick={previewEdit} disabled={busy}>
                   {isPreviewing && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                  Preview
+                  {t("orderEdit_preview")}
                 </Button>
                 <Button type="button" onClick={saveEdit} disabled={!preview || busy}>
                   {isSaving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                  Save changes
+                  {t("orderEdit_save")}
                 </Button>
               </div>
             </div>
