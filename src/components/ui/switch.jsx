@@ -11,6 +11,8 @@ function Switch({
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
+      // Keeps the thumb inside the track on right-to-left (Arabic) pages
+      dir="ltr"
       data-size={size}
       className={cn(
         "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input data-disabled:cursor-not-allowed data-disabled:opacity-50",

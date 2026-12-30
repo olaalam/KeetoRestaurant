@@ -83,7 +83,7 @@ const CheckList = ({ items, selected, onToggle, onSetAll, getLabel, searchPlaceh
 
 const Foods = () => {
     const navigate = useNavigate();
-    const { t, i18n } = useTranslation();
+    const { t, i18n, language } = useTranslation();
     const [selectedVariations, setSelectedVariations] = useState(null);
     const location = useLocation();
 
@@ -179,9 +179,11 @@ const Foods = () => {
 
     // جلب بيانات الـ Select
     const { data: selectData = {} } = useQuery({
-        queryKey: ['food-select-data'],
+        queryKey: ['food-select-data', language],
+        // Keep the old options on screen while the other language loads
+        placeholderData: (previous) => previous,
         queryFn: async () => {
-            const res = await api.get('/api/restaurant/food/select');
+            const res = await api.get('/api/restaurant/food/select', { params: { lang: language } });
             return res.data.data.data || {};
         }
     });

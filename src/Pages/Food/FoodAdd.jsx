@@ -62,12 +62,14 @@ const FoodAdd = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const { data: selectOptions, isLoading: isSelectLoading } = useQuery({
-    queryKey: ["food-select-options"],
+    queryKey: ["food-select-options", language],
+    // Keep the old options on screen while the other language loads
+    placeholderData: (previous) => previous,
     queryFn: async () => {
-      const response = await api.get("/api/restaurant/food/select");
+      const response = await api.get("/api/restaurant/food/select", { params: { lang: language } });
       return response.data?.data?.data || {};
     },
   });
