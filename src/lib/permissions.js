@@ -93,6 +93,12 @@ const URL_PERMISSION_KEYS = {
   "/note-groups": "restaurantsetting",
   "/note-items": "restaurantsetting",
   "/food-offers": "restaurantsetting",
+  "/pos/orders": "order",
+  "/pos/reports/daily": "report",
+  "/pos/reports/shifts": "report",
+  "/pos/reports/products": "report",
+  "/pos/reports/cash": "report",
+  "/pos/reports/sales": "report",
 };
 
 export const getPermissionKey = (item) =>

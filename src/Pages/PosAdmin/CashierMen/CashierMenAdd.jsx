@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 const API_URL = "/api/restaurant/cashier-men";
 const BRANCHES_URL = "/api/restaurant/branches"; // assumed endpoint
+const PERMISSIONS_URL = `${API_URL}/permissions`;
 const ROUTE = "/cashier-men";
 const QUERY_KEY = "cashierMen";
 
@@ -23,7 +24,7 @@ export default function CashierMenAdd() {
   const { id } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const isEdit = Boolean(id);
 
   const { data: detail, isLoading } = useGet(
@@ -31,12 +32,14 @@ export default function CashierMenAdd() {
     isEdit ? `${API_URL}/${id}` : null
   );
   const { data: branches } = useGet("branches", BRANCHES_URL);
+  const { data: permissions } = useGet("cashierMenPermissions", PERMISSIONS_URL);
+  const permissionList = toArray(permissions);
 
   // Use the fresh record; fall back to the row passed from the list
   const record = unwrap(detail) ?? state?.row;
 
   const initialData = useMemo(() => {
-    if (!isEdit) return { status: true };
+    if (!isEdit) return { status: true, roles: [] };
     if (!record) return null;
     const branchId = record.branchId ?? record.branch?.id;
     return {
@@ -46,6 +49,7 @@ export default function CashierMenAdd() {
       phone: record.phone ?? "",
       email: record.email ?? "",
       password: "",
+      roles: Array.isArray(record.roles) ? record.roles : [],
       branchId: branchId != null ? String(branchId) : "",
       status: record.status === "active" || record.status === true,
     };
@@ -64,11 +68,22 @@ export default function CashierMenAdd() {
       required: true,
       options: toArray(branches).map((b) => ({ value: b.id, label: String(b.name) })),
     },
+    {
+      name: "roles",
+      label: t("permissions"),
+      type: "multi-select",
+      options: permissionList.map((p) => ({
+        value: p.key,
+        label: String((language === "ar" ? p.nameAr : p.name) || p.name || p.key),
+      })),
+    },
     { name: "status", label: t("active"), type: "switch" },
   ];
 
   // Send only the fields the form owns
-  const transformPayload = ({ name, userName, phone, email, password, branchId, status }) => ({
+  // roles replaces the old list ([] removes all), and an unknown key is refused.
+  // It is left out when the list of permissions could not be loaded.
+  const transformPayload = ({ name, userName, phone, email, password, branchId, roles, status }) => ({
     name: name.trim(),
     userName: userName.trim(),
     phone: phone.trim(),
@@ -76,6 +91,9 @@ export default function CashierMenAdd() {
     status: Boolean(status),
     ...(email && { email: email.trim() }),
     ...(password && { password }),
+    ...(permissionList.length && {
+      roles: (roles ?? []).filter((key) => permissionList.some((p) => p.key === key)),
+    }),
   });
 
   if (isEdit && !initialData) {

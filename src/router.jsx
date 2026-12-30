@@ -142,6 +142,13 @@ import NoteItemsAdd from "./Pages/PosAdmin/NoteItems/NoteItemsAdd";
 import FoodOffers from "./Pages/PosAdmin/FoodOffers/FoodOffers";
 import FoodOffersAdd from "./Pages/PosAdmin/FoodOffers/FoodOffersAdd";
 import Modules from "./Pages/PosAdmin/Modules/Modules";
+import PosOrders from "./Pages/PosSales/PosOrders";
+import PosOrderDetails from "./Pages/PosSales/PosOrderDetails";
+import DailyReport from "./Pages/PosSales/DailyReport";
+import ShiftsReport from "./Pages/PosSales/ShiftsReport";
+import ProductsReport from "./Pages/PosSales/ProductsReport";
+import CashReport from "./Pages/PosSales/CashReport";
+import PosSalesReport from "./Pages/PosSales/PosSalesReport";
 
 
 const router = createBrowserRouter([
@@ -361,6 +368,34 @@ const router = createBrowserRouter([
       {
         path: "branches/transaction/:restaurantId",
         element: <Transaction />,
+      },
+      {
+        path: "pos/orders",
+        element: <PosOrders />,
+      },
+      {
+        path: "pos/orders/:id",
+        element: <PosOrderDetails />,
+      },
+      {
+        path: "pos/reports/daily",
+        element: <DailyReport />,
+      },
+      {
+        path: "pos/reports/shifts",
+        element: <ShiftsReport />,
+      },
+      {
+        path: "pos/reports/products",
+        element: <ProductsReport />,
+      },
+      {
+        path: "pos/reports/cash",
+        element: <CashReport />,
+      },
+      {
+        path: "pos/reports/sales",
+        element: <PosSalesReport />,
       },
       {
         path: "orders",

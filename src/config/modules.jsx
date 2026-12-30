@@ -214,6 +214,19 @@ export const getModules = (t, orderCounts = {}) => {
     },
 
     {
+      name: t("pos_section"),
+      key: "posSales",
+      items: [
+        { title: t("pos_orders"), url: "/pos/orders", icon: ShoppingBag, permissionKey: "order" },
+        { title: t("pos_dailyReport"), url: "/pos/reports/daily", icon: LayoutDashboard, permissionKey: "report" },
+        { title: t("pos_shiftsReport"), url: "/pos/reports/shifts", icon: Clock, permissionKey: "report" },
+        { title: t("pos_productsReport"), url: "/pos/reports/products", icon: Beef, permissionKey: "report" },
+        { title: t("pos_cashReport"), url: "/pos/reports/cash", icon: Library, permissionKey: "report" },
+        { title: t("pos_salesReport"), url: "/pos/reports/sales", icon: CheckCheck, permissionKey: "report" },
+      ],
+    },
+
+    {
       name: t("Financial Management"),
       key: "financial",
       items: [
